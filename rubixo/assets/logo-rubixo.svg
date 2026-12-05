@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" fill="none">
+  <defs>
+    <linearGradient id="xLogo" x1="470" y1="20" x2="620" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5A63"/>
+      <stop offset="45%" stop-color="#E61E2A"/>
+      <stop offset="100%" stop-color="#8B0B14"/>
+    </linearGradient>
+    <linearGradient id="oLogo" x1="620" y1="36" x2="760" y2="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EB6FF"/>
+      <stop offset="45%" stop-color="#1878F0"/>
+      <stop offset="100%" stop-color="#0A3D99"/>
+    </linearGradient>
+    <linearGradient id="rubiBlock" x1="40" y1="40" x2="450" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="22%" stop-color="#22C55E"/>
+      <stop offset="46%" stop-color="#F97316"/>
+      <stop offset="72%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#FACC15"/>
+    </linearGradient>
+    <filter id="logoShadow" x="-6%" y="-10%" width="114%" height="126%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0B0C10" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <g filter="url(#logoShadow)">
+    <!-- Bold condensed slanted "Rubi" with Rubik's color-block fill and crisp heavy black stroke -->
+    <text x="116" y="178"
+          font-family="Impact, 'Arial Black', 'Bahnschrift', sans-serif"
+          font-weight="900"
+          font-style="italic"
+          font-size="162"
+          letter-spacing="-2"
+          fill="url(#rubiBlock)"
+          stroke="#0B0C10"
+          stroke-width="14"
+          paint-order="stroke fill">Rubi</text>
+    <!-- Subtle glossy top sheen over Rubi -->
+    <text x="116" y="178"
+          font-family="Impact, 'Arial Black', 'Bahnschrift', sans-serif"
+          font-weight="900"
+          font-style="italic"
+          font-size="162"
+          letter-spacing="-2"
+          fill="#FFFFFF"
+          fill-opacity="0.16">Rubi</text>
+
+    <!-- Oversized kinetic slashed crimson X -->
+    <path d="M468 20 L526 20 L562 84 L626 12 L674 12 L590 112 L646 218 L588 218 L552 152 L482 224 L434 224 L524 122 Z"
+          fill="url(#xLogo)" stroke="#0B0C10" stroke-width="12" stroke-linejoin="miter"/>
+    <path d="M478 28 L520 28 L556 92 L624 20 L656 20 L578 110 L552 110 Z"
+          fill="#FFFFFF" fill-opacity="0.22"/>
+
+    <!-- Bold cobalt metallic O -->
+    <g transform="skewX(-12) translate(68, 0)">
+      <path fill-rule="evenodd" clip-rule="evenodd"
+            d="M668 42 C724 42 758 74 758 122 C758 170 724 202 668 202 C612 202 578 170 578 122 C578 74 612 42 668 42 Z M668 74 C638 74 622 92 622 122 C622 152 638 170 668 170 C698 170 714 152 714 122 C714 92 698 74 668 74 Z"
+            fill="url(#oLogo)" stroke="#0B0C10" stroke-width="12"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 148" fill="none">
+  <defs>
+    <linearGradient id="goldSlash" x1="210" y1="138" x2="290" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="50%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+    <linearGradient id="greenSlash" x1="260" y1="138" x2="340" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16A34A"/>
+      <stop offset="60%" stop-color="#84CC16"/>
+      <stop offset="100%" stop-color="#D9F99D"/>
+    </linearGradient>
+    <filter id="sDrop" x="-4%" y="-6%" width="108%" height="120%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+  <g filter="url(#sDrop)">
+    <!-- Clean continuous 15-deg outer plate (dx=-35 over dy=132) -->
+    <polygon points="8,8 368,8 333,140 8,140" fill="#0D0E12" stroke="#FFFFFF" stroke-width="2.6"/>
+    <!-- Upper dark header band (15-deg right edge) -->
+    <polygon points="10,10 364,10 353,50 10,50" fill="#0B0C10"/>
+    <!-- Lower subtle slate band -->
+    <polygon points="10,50 353,50 330,138 10,138" fill="#181A20"/>
+    <!-- Seamless 15-deg-parallel gold & electric-green interior energy slashes -->
+    <polygon points="212,138 246,10 296,10 262,138" fill="url(#goldSlash)"/>
+    <polygon points="262,138 296,10 334,10 300,138" fill="url(#greenSlash)"/>
+  </g>
+</svg>

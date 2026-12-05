@@ -1,0 +1,231 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
+  background: #0d1017;
+  color: #f1f5f9;
+}
+
+/* Stage background themes */
+body.bg-light-reflected .stage-wrap {
+  background: radial-gradient(ellipse at 50% 38%, #f8fafd 0%, #e7ecf4 62%, #d8e0ec 100%);
+}
+
+body.bg-dark .stage-wrap {
+  background: radial-gradient(ellipse at 50% 42%, #19202e 0%, #0d1017 68%, #07090d 100%);
+}
+
+body.bg-green .stage-wrap {
+  background: #00ff00;
+}
+
+body.bg-transparent .stage-wrap {
+  background-color: #1f2430;
+  background-image:
+    linear-gradient(45deg, #2b3242 25%, transparent 25%),
+    linear-gradient(-45deg, #2b3242 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #2b3242 75%),
+    linear-gradient(-45deg, transparent 75%, #2b3242 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+
+.stage-wrap {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 1:1 square viewport frame when in XO Icon mode */
+body.mode-xo-1x1 .viewport {
+  width: min(calc(100vh - 148px), 84vw);
+  height: min(calc(100vh - 148px), 84vw);
+  margin-top: 120px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28), 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+body.mode-xo-1x1.bg-green .viewport {
+  border-radius: 0;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+body.mode-xo-1x1.ui-hidden .viewport {
+  margin-top: 0;
+  width: min(92vh, 92vw);
+  height: min(92vh, 92vw);
+}
+
+#gl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#gl-canvas:active {
+  cursor: grabbing;
+}
+
+.safe-circle {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+  display: none;
+}
+
+body.mode-xo-1x1.show-circle-guide .safe-circle {
+  display: block;
+}
+
+/* Top control bar */
+.toolbar {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(12, 16, 24, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+body.ui-hidden .toolbar {
+  display: none;
+}
+
+.tb-brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.tb-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.tb-hint {
+  font-size: 11px;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+.tb-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.tb-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tb-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.seg-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.seg-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 38, 54, 0.85);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.seg-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.seg-btn.is-active {
+  background: #0d9488;
+  border-color: #facc15;
+  color: #ffffff;
+}
+
+.seg-btn.btn-primary {
+  background: #e11d48;
+  border-color: #fda4af;
+  color: #ffffff;
+}
+
+.seg-btn.btn-primary:hover {
+  background: #f43f5e;
+}
+
+.show-ui-pill {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(12, 16, 24, 0.8);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+.show-ui-pill:hover {
+  opacity: 1;
+}
+
+.is-hidden {
+  display: none !important;
+}

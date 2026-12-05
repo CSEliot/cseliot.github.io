@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 72" fill="none">
+  <defs>
+    <linearGradient id="magRight" x1="280" y1="0" x2="640" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86196E"/>
+      <stop offset="100%" stop-color="#A21CAF"/>
+    </linearGradient>
+    <filter id="hdrDrop" x="-3%" y="-14%" width="106%" height="136%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <g filter="url(#hdrDrop)">
+    <!-- Magenta left accent & right wing -->
+    <polygon points="22,6 640,6 640,66 6,66" fill="url(#magRight)"/>
+    <!-- Jet-black 15-deg label well -->
+    <polygon points="36,6 390,6 374,66 20,66" fill="#14161D"/>
+    <!-- Crisp top hairline -->
+    <line x1="24" y1="7" x2="640" y2="7" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.35"/>
+  </g>
+</svg>

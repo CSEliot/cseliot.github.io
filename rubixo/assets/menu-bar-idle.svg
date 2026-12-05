@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 100" fill="none">
+  <defs>
+    <linearGradient id="idleDark" x1="0" y1="0" x2="720" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E222B"/>
+      <stop offset="60%" stop-color="#13161D"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <filter id="idleDrop" x="-3%" y="-12%" width="106%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <g filter="url(#idleDrop)">
+    <!-- Clean 15-deg dark Smash menu bar (dx=-24 over dy=88) -->
+    <polygon points="30,6 720,6 720,94 6,94" fill="url(#idleDark)"/>
+    <!-- Subtle 15-deg diagonal gloss streaks on right -->
+    <polygon points="586,8 632,8 609,92 563,92" fill="#FFFFFF" fill-opacity="0.045"/>
+    <polygon points="646,8 666,8 643,92 623,92" fill="#FFFFFF" fill-opacity="0.03"/>
+    <!-- Crisp Option A 2px white inner keyline -->
+    <polyline points="720,9 32,9 10,91 720,91" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.88"/>
+  </g>
+</svg>

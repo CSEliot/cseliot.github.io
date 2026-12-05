@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RubiXO 3D Logo Viewer</title>
+  <link rel="stylesheet" href="logo-viewer.css" />
+</head>
+<body class="bg-light-reflected mode-full">
+  <div id="stage-wrap" class="stage-wrap">
+    <div id="viewport" class="viewport">
+      <canvas id="gl-canvas"></canvas>
+      <div id="safe-circle" class="safe-circle" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <header id="toolbar" class="toolbar" role="region" aria-label="Logo Viewer Controls">
+    <div class="tb-brand">
+      <span class="tb-title">RubiXO 3D Logo Viewer</span>
+      <span class="tb-hint">Drag: Orbit &middot; Drag Cube: Rotate Cube &middot; Right-Drag: Pan &middot; Scroll: Zoom &middot; H: Hide UI</span>
+    </div>
+
+    <div class="tb-groups">
+      <div class="tb-group">
+        <span class="tb-label">Background</span>
+        <div class="seg-row" role="group" aria-label="Background Mode">
+          <button type="button" class="seg-btn is-active" data-bg="light-reflected">Light Reflected</button>
+          <button type="button" class="seg-btn" data-bg="dark">Dark Studio</button>
+          <button type="button" class="seg-btn" data-bg="green">Chroma Green</button>
+          <button type="button" class="seg-btn" data-bg="transparent">Transparent</button>
+        </div>
+      </div>
+
+      <div class="tb-group">
+        <span class="tb-label">Logo Lockup</span>
+        <div class="seg-row" role="group" aria-label="Logo Mode">
+          <button type="button" class="seg-btn is-active" data-mode="full">Full RubiXO</button>
+          <button type="button" class="seg-btn" data-mode="xo-1x1">1:1 XO Icon</button>
+        </div>
+      </div>
+
+      <div class="tb-group">
+        <span class="tb-label">Camera Angle</span>
+        <div class="seg-row" role="group" aria-label="Camera Presets">
+          <button type="button" class="seg-btn is-active" data-cam="front">Front</button>
+          <button type="button" class="seg-btn" data-cam="hero-left">Hero L</button>
+          <button type="button" class="seg-btn" data-cam="hero-right">Hero R</button>
+          <button type="button" class="seg-btn" data-cam="low">Low</button>
+          <button type="button" class="seg-btn" data-cam="top">Top</button>
+        </div>
+      </div>
+
+      <div class="tb-group">
+        <span class="tb-label">Actions</span>
+        <div class="seg-row">
+          <button type="button" id="btn-float" class="seg-btn">Float: Off</button>
+          <button type="button" id="btn-cube-spin" class="seg-btn">Spin Cube: Off</button>
+          <button type="button" id="btn-cube-reset" class="seg-btn">Reset Cube</button>
+          <button type="button" id="btn-circle-guide" class="seg-btn is-hidden" title="Toggle circular avatar crop guide">Circle Guide</button>
+          <button type="button" id="btn-hide-ui" class="seg-btn">Hide UI (H)</button>
+          <button type="button" id="btn-shot" class="seg-btn btn-primary">Save PNG</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <button type="button" id="btn-show-ui" class="show-ui-pill is-hidden">Show Controls (H)</button>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="logo-viewer.js"></script>
+</body>
+</html>

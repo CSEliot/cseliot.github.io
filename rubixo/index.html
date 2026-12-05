@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RubiX-O - Smash Bros. Ultimate UI Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="menu.css" />
+</head>
+<body>
+  <main class="viewport">
+    <div id="stage" class="stage" data-screen="main">
+      <!-- Background slashes -->
+      <img class="bg-slashes" src="assets/bg-slashes.svg" alt="" draggable="false" />
+
+      <!-- =========================================================
+           KINETIC SMASH MENU LAYER (main, play, settings, searching)
+           ========================================================= -->
+      <div id="menu-layer" class="menu-layer">
+        <div class="menu-glass-floor" aria-hidden="true"></div>
+
+        <!-- Strewn 3D game pieces resting on the reflective glass -->
+        <div class="menu-floor-pieces" aria-hidden="true">
+          <div class="floor-piece fp-cubelet fp-c1"></div>
+          <div class="floor-piece fp-cubelet fp-c2"></div>
+          <div class="floor-piece fp-x"></div>
+          <div class="floor-piece fp-cubelet fp-c3"></div>
+          <div class="floor-piece fp-o"></div>
+          <div class="floor-piece fp-cubelet fp-c4"></div>
+          <div class="floor-piece fp-cubelet fp-c5"></div>
+        </div>
+
+        <!-- Top-Right RubiXO Wordmark -->
+        <img class="menu-logo" src="assets/logo-rubixo.svg" alt="RubiXO" draggable="false" />
+
+        <!-- Right-Hand Kinetic Smash Menu Column -->
+        <nav class="menu-column" aria-label="Main Menu">
+          <!-- TOP-LEVEL MAIN MENU -->
+          <div id="panel-main" class="menu-panel is-visible" role="group" aria-label="Main Menu">
+            <button class="menu-row is-selected" type="button" data-action="open-play" data-prop="play" aria-current="true">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#06b6d4" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">PLAY</span>
+              <img class="menu-row-icon" src="assets/icon-cube.svg" alt="" draggable="false" />
+            </button>
+
+            <button class="menu-row" type="button" data-action="open-leaderboard" data-prop="leaderboard">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#e61e2a" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">LEADERBOARD</span>
+              <img class="menu-row-icon" src="assets/icon-trophy.svg" alt="" draggable="false" />
+            </button>
+
+            <button class="menu-row" type="button" data-action="open-settings" data-prop="settings">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#1878f0" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">SETTINGS</span>
+              <img class="menu-row-icon" src="assets/icon-gear.svg" alt="" draggable="false" />
+            </button>
+
+            <button class="menu-row" type="button" data-action="quit" data-prop="quit">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#94a3b8" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">QUIT</span>
+              <img class="menu-row-icon" src="assets/icon-quit.svg" alt="" draggable="false" />
+            </button>
+          </div>
+
+          <!-- PLAY SUBMENU (Leaderboard, Settings, Quit hidden to open Selection Context Prop space) -->
+          <div id="panel-play" class="menu-panel" role="group" aria-label="Play Menu">
+            <button id="hdr-play-back" class="menu-header-btn" type="button" title="Back to Main Menu (Esc)">
+              <img class="menu-header-bg" src="assets/menu-group-header.svg" alt="" draggable="false" />
+              <span class="menu-header-chevron" aria-hidden="true">&#9666;</span>
+              <span class="menu-header-label">PLAY</span>
+              <span class="menu-header-hint">ESC BACK</span>
+            </button>
+
+            <button class="menu-row is-selected" type="button" data-action="open-practice" data-prop="practice" aria-current="true">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#06b6d4" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">PRACTICE</span>
+              <img class="menu-row-icon" src="assets/icon-cube.svg" alt="" draggable="false" />
+            </button>
+
+            <button class="menu-row" type="button" data-action="start-ranked" data-prop="ranked">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#e61e2a" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">RANKED</span>
+              <img class="menu-row-icon" src="assets/icon-trophy.svg" alt="" draggable="false" />
+            </button>
+
+            <button class="menu-row" type="button" data-action="open-howtoplay" data-prop="howtoplay">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#1878f0" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">HOW TO PLAY</span>
+              <img class="menu-row-icon" src="assets/icon-gamepad.svg" alt="" draggable="false" />
+            </button>
+          </div>
+
+          <!-- SETTINGS (mirrors rubixo SettingsRow: SFX, Music, Credits) -->
+          <div id="panel-settings" class="menu-panel" role="group" aria-label="Settings">
+            <button id="hdr-settings-back" class="menu-header-btn" type="button" title="Back to Main Menu (Esc)">
+              <img class="menu-header-bg" src="assets/menu-group-header.svg" alt="" draggable="false" />
+              <span class="menu-header-chevron" aria-hidden="true">&#9666;</span>
+              <span class="menu-header-label">SETTINGS</span>
+              <span class="menu-header-hint">&larr;&rarr; ADJUST &bull; ESC BACK</span>
+            </button>
+
+            <div class="menu-row settings-vol-row is-selected" tabindex="0" data-vol-row="sfx" data-prop="settings" aria-current="true">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#1878f0" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">SFX</span>
+              <div class="vol-controls">
+                <button class="vol-step-btn" type="button" data-vol="sfx" data-delta="-10" aria-label="Decrease SFX volume">&minus;</button>
+                <div class="vol-bars" id="vol-sfx-bars" data-vol="sfx" role="group" aria-label="SFX volume meter">
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="10" aria-label="SFX 10%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="20" aria-label="SFX 20%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="30" aria-label="SFX 30%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="40" aria-label="SFX 40%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="50" aria-label="SFX 50%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="60" aria-label="SFX 60%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="70" aria-label="SFX 70%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="80" aria-label="SFX 80%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="90" aria-label="SFX 90%"></button>
+                  <button class="vol-seg" type="button" data-vol="sfx" data-val="100" aria-label="SFX 100%"></button>
+                </div>
+                <button class="vol-step-btn" type="button" data-vol="sfx" data-delta="10" aria-label="Increase SFX volume">+</button>
+                <span class="vol-pct" id="vol-sfx-pct">80%</span>
+              </div>
+            </div>
+
+            <div class="menu-row settings-vol-row" tabindex="0" data-vol-row="music" data-prop="settings">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#1878f0" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">MUSIC</span>
+              <div class="vol-controls">
+                <button class="vol-step-btn" type="button" data-vol="music" data-delta="-10" aria-label="Decrease Music volume">&minus;</button>
+                <div class="vol-bars" id="vol-music-bars" data-vol="music" role="group" aria-label="Music volume meter">
+                  <button class="vol-seg" type="button" data-vol="music" data-val="10" aria-label="Music 10%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="20" aria-label="Music 20%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="30" aria-label="Music 30%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="40" aria-label="Music 40%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="50" aria-label="Music 50%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="60" aria-label="Music 60%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="70" aria-label="Music 70%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="80" aria-label="Music 80%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="90" aria-label="Music 90%"></button>
+                  <button class="vol-seg" type="button" data-vol="music" data-val="100" aria-label="Music 100%"></button>
+                </div>
+                <button class="vol-step-btn" type="button" data-vol="music" data-delta="10" aria-label="Increase Music volume">+</button>
+                <span class="vol-pct" id="vol-music-pct">80%</span>
+              </div>
+            </div>
+
+            <button class="menu-row" type="button" data-action="open-credits" data-prop="settings">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#94a3b8" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">CREDITS</span>
+              <img class="menu-row-icon" src="assets/icon-cube.svg" alt="" draggable="false" />
+            </button>
+          </div>
+
+          <!-- WAITING FOR PLAYER (mirrors rubixo MenuScreen.Searching) -->
+          <div id="panel-searching" class="menu-panel" aria-live="polite" aria-label="Searching for Opponent">
+            <div class="menu-header-btn menu-header-static">
+              <img class="menu-header-bg" src="assets/menu-group-header.svg" alt="" draggable="false" />
+              <span class="menu-header-label">RANKED QUEUE</span>
+              <span class="menu-header-hint">ESC CANCEL</span>
+            </div>
+
+            <div class="search-card">
+              <img class="search-card-bg" src="assets/search-card.svg" alt="" draggable="false" />
+              <div class="search-card-inner">
+                <div class="search-status" id="search-status">SEARCHING FOR AN OPPONENT</div>
+                <div class="search-clock-row">
+                  <span class="search-seconds" id="search-seconds">0s</span>
+                  <span class="search-sub" id="search-sub">Connecting to ranked queue...</span>
+                </div>
+                <div class="search-scan-track" aria-hidden="true">
+                  <div class="search-scan-bar"></div>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-enter-match" class="menu-row is-selected" type="button" data-action="enter-match" data-prop="searching" aria-current="true">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#06b6d4" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">ENTER MATCH</span>
+              <img class="menu-row-icon" src="assets/icon-trophy.svg" alt="" draggable="false" />
+            </button>
+
+            <button id="btn-cancel-search" class="menu-row" type="button" data-action="cancel-search" data-prop="play">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#e61e2a" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">CANCEL</span>
+              <img class="menu-row-icon" src="assets/icon-quit.svg" alt="" draggable="false" />
+            </button>
+          </div>
+
+          <!-- LEADERBOARD V2 (3D Floating Compact Top-10 + Glossy Reflective BACK) -->
+          <div id="panel-leaderboard" class="menu-panel lb-panel" role="group" aria-label="Leaderboard">
+            <div class="lb-header">
+              <span class="lb-header-tail" aria-hidden="true"></span>
+              <img class="lb-header-icon" src="assets/icon-trophy.svg" alt="" draggable="false" />
+              <span class="lb-header-title">LEADERBOARD</span>
+            </div>
+
+            <div class="lb-table-frame" role="table" aria-label="Top 10 Players">
+              <div class="sr-only" role="rowgroup">
+                <div role="row">
+                  <span role="columnheader">Rank</span>
+                  <span role="columnheader">Player</span>
+                  <span role="columnheader">Win Rate</span>
+                </div>
+              </div>
+              <div class="lb-table-body" id="menu-lb-rows" role="rowgroup"></div>
+            </div>
+
+            <button class="menu-row lb-back-row is-selected" type="button" data-action="back-main" data-prop="leaderboard" aria-current="true">
+              <span class="lb-back-glint" aria-hidden="true"></span>
+              <span class="lb-back-label">&laquo; BACK</span>
+            </button>
+
+            <div class="lb-floor-shadow" aria-hidden="true"></div>
+          </div>
+
+          <!-- HOW TO PLAY (4-Page Interactive Guide matching concept art) -->
+          <div id="panel-howtoplay" class="menu-panel htp-panel" role="group" aria-label="How To Play">
+            <div class="htp-header">
+              <span class="htp-header-title">HOW TO PLAY</span>
+              <img class="htp-header-icon" src="assets/icon-gamepad.svg" alt="" draggable="false" />
+            </div>
+
+            <div class="htp-card-shell">
+              <div class="htp-card">
+                <div class="htp-tab" id="htp-tab">Scoring</div>
+                <ul class="htp-bullets" id="htp-bullets"></ul>
+              </div>
+            </div>
+
+            <div class="htp-pager" role="group" aria-label="Guide Pages">
+              <button type="button" id="htp-prev" class="htp-nav-btn" aria-label="Previous page">
+                <span class="htp-nav-accent" aria-hidden="true"></span>
+                <span>&laquo;</span>
+              </button>
+              <div class="htp-dots" id="htp-dots" role="tablist" aria-label="How To Play pages"></div>
+              <button type="button" id="htp-next" class="htp-nav-btn" aria-label="Next page">
+                <span>&raquo;</span>
+              </button>
+            </div>
+
+            <div class="htp-footer">
+              <button class="menu-row htp-back-btn is-selected" type="button" data-action="back-play" data-prop="howtoplay" aria-current="true">
+                <span class="htp-back-accent" aria-hidden="true"></span>
+                <span class="htp-back-label">&#8617; BACK</span>
+              </button>
+              <span class="htp-counter" id="htp-counter">4 / 4</span>
+            </div>
+          </div>
+
+          <!-- CREDITS (matching concept art) -->
+          <div id="panel-credits" class="menu-panel cr-panel" role="group" aria-label="Credits">
+            <div class="cr-header">
+              <span class="cr-header-chevron" aria-hidden="true">&#9662;</span>
+              <span class="cr-header-title">CREDITS</span>
+            </div>
+
+            <div class="cr-card-shell">
+              <div class="cr-card">
+                <div class="cr-kicker">A KiteLion Games production</div>
+                <div class="cr-group">
+                  <div class="cr-role">Design + Code</div>
+                  <div class="cr-names">cseliot + Tariq Bazadough</div>
+                </div>
+                <div class="cr-group">
+                  <div class="cr-role">Built on s&amp;box</div>
+                  <div class="cr-names">Facepunch Studios</div>
+                </div>
+                <div class="cr-legal">(c) 2026 KiteLion Games, LLC + Tariq Bazadough Industries</div>
+              </div>
+            </div>
+
+            <button class="menu-row cr-back-btn is-selected" type="button" data-action="back-settings" data-prop="settings" aria-current="true">
+              <span class="cr-back-label">&laquo; BACK &#8617;</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Bottom-Right Selection Context Prop -->
+        <div class="context-prop-stage" aria-hidden="true">
+          <img class="prop-halo" src="assets/prop-halo.svg" alt="" draggable="false" />
+          <div class="mini-cube-scene">
+            <div id="mini-cube" class="mini-cube">
+              <div class="mini-face mf-front"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="mini-face mf-back"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="mini-face mf-right"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="mini-face mf-left"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="mini-face mf-top"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="mini-face mf-bottom"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div id="prop-caption" class="prop-caption">PLAY</div>
+        </div>
+
+        <div id="menu-toast" class="menu-toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- TOP-LEFT: Player 1 HUD -->
+      <section id="hud-p1" class="hud-plate hud-p1 is-active" aria-label="Player 1 HUD">
+        <div class="avatar-frame">
+          <img src="assets/avatar-p1.png" alt="CSEliot Avatar" draggable="false" />
+        </div>
+        <img class="plate-bg" src="assets/p1-plate.svg" alt="" draggable="false" />
+        <div class="p1-tag">P1</div>
+        <img class="mark-emblem mark-x" src="assets/mark-x.svg" alt="X" draggable="false" />
+        <div class="p1-info">
+          <div class="player-name" id="p1-name">CSEliot</div>
+          <div class="win-row">
+            <span class="win-label">WIN</span>
+            <span class="win-value" id="p1-win">15<span class="win-pct">%</span></span>
+          </div>
+        </div>
+        <div class="turn-badge" aria-hidden="true">&#9654; TURN</div>
+      </section>
+
+      <!-- TOP-CENTER: Match Timer -->
+      <section id="hud-timer" class="hud-timer" aria-label="Match Timer">
+        <img class="timer-bg" src="assets/timer-slash.svg" alt="" draggable="false" />
+        <div class="timer-digits" id="timer-value">15</div>
+        <div class="timer-box">
+          <div id="timer-bar-fill" class="timer-bar-fill" aria-hidden="true"></div>
+          <span class="timer-label">TIME</span>
+        </div>
+        <div class="timer-paused-pill" id="timer-paused-pill" aria-hidden="true">PAUSED</div>
+      </section>
+
+      <!-- TOP-RIGHT: Player 2 HUD (Exact mirror of P1, with reserved avatar slot) -->
+      <section id="hud-p2" class="hud-plate hud-p2" aria-label="Player 2 HUD">
+        <div class="avatar-frame avatar-frame-p2" title="Opponent Avatar Slot (reserved)">
+          <span class="avatar-placeholder" aria-hidden="true">?</span>
+        </div>
+        <img class="plate-bg" src="assets/p2-plate.svg" alt="" draggable="false" />
+        <div class="p2-info">
+          <div class="player-name" id="p2-name">OPPONENT</div>
+          <div class="rank-sub" id="p2-rank">UNRANKED</div>
+        </div>
+        <img class="mark-emblem mark-o" src="assets/mark-o.svg" alt="O" draggable="false" />
+        <div class="p2-tag">P2</div>
+        <div class="turn-badge" aria-hidden="true">TURN &#9664;</div>
+      </section>
+
+      <!-- CENTER: Interactive 3D Rubik's Cube (faked gameplay) -->
+      <section class="cube-arena" aria-label="Interactive 3D Rubik's Cube">
+        <div id="cube-scene" class="cube-scene">
+          <div id="cube-root" class="cube-root"></div>
+        </div>
+      </section>
+
+      <!-- BOTTOM-LEFT: Phase & Turns Counter -->
+      <section id="hud-turns" class="hud-turns" aria-label="Turns Remaining">
+        <img id="turns-bg" class="turns-bg" src="assets/shuffle-plate.svg" alt="" draggable="false" />
+        <div class="turns-phase" id="phase-label">SHUFFLE</div>
+        <div class="turns-sub">TURNS LEFT</div>
+        <div class="turns-count" id="turns-value">26</div>
+      </section>
+
+      <!-- BOTTOM-CENTER: Action Callout Banner -->
+      <section id="hud-banner" class="hud-banner is-p1" aria-label="Action Banner" aria-live="polite" aria-atomic="true">
+        <img id="banner-bg" class="banner-bg" src="assets/banner-callout.svg" alt="" draggable="false" />
+        <div class="banner-content">
+          <span class="banner-mark" id="banner-mark" aria-hidden="true">X</span>
+          <span class="banner-text" id="banner-text">PLACE YOUR MARKER</span>
+        </div>
+      </section>
+
+      <!-- BOTTOM-RIGHT: Controls Legend -->
+      <section class="hud-bottom-right" aria-label="Controls">
+        <img class="controls-bg" src="assets/controls-plate.svg" alt="" draggable="false" />
+        <div class="controls-legend">
+          <div class="control-row" data-action="spin">
+            <span class="keycap keycap-wide" data-key="DRAG">DRAG</span>
+            <span class="control-desc">SPIN A LAYER</span>
+          </div>
+          <div class="control-row" data-action="mark">
+            <span class="keycap-group">
+              <span class="keycap" data-key="Q">Q</span>
+              <span class="keycap" data-key="W">W</span>
+              <span class="keycap" data-key="E">E</span>
+            </span>
+            <span class="key-sep">/</span>
+            <span class="keycap-group">
+              <span class="keycap" data-key="A">A</span>
+              <span class="keycap" data-key="S">S</span>
+              <span class="keycap" data-key="D">D</span>
+            </span>
+            <span class="key-sep">/</span>
+            <span class="keycap-group">
+              <span class="keycap" data-key="Z">Z</span>
+              <span class="keycap" data-key="X">X</span>
+              <span class="keycap" data-key="C">C</span>
+            </span>
+            <span class="control-desc">MARK</span>
+          </div>
+          <div class="control-row" data-action="spin">
+            <span class="keycap-group">
+              <span class="keycap" data-key="O">O</span>
+              <span class="keycap" data-key="P">P</span>
+              <span class="keycap" data-key="K">K</span>
+              <span class="keycap" data-key="L">L</span>
+            </span>
+            <span class="control-desc">SPIN</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Smash Bros. Ultimate "GAME!" Overlay -->
+      <div id="ko-overlay" class="ko-overlay" role="dialog" aria-modal="true" aria-labelledby="ko-text" aria-hidden="true">
+        <div class="ko-slash">
+          <div class="ko-text" id="ko-text">GAME!</div>
+        </div>
+        <div class="ko-sub-wrap">
+          <div class="ko-sub" id="ko-sub">CSEliot WINS</div>
+          <div class="ko-hint">CLICK OR PRESS ESC TO CONTINUE</div>
+        </div>
+      </div>
+
+      <!-- POST-GAME V3 (Match Over Panel + Integrated Leaderboard v2 Table) -->
+      <section id="postgame-screen" class="postgame-screen" aria-label="Match Over">
+        <div class="pg-panel-shell">
+          <div class="pg-panel">
+            <div class="pg-tag-row">
+              <span class="pg-tag">MATCH OVER</span>
+              <span class="pg-corner-tri" aria-hidden="true"></span>
+            </div>
+
+            <div class="pg-headline" id="pg-headline">YOU WIN</div>
+
+            <div class="pg-score-bar" aria-label="Match Score">
+              <span class="pg-score-p1">You <span class="pg-mark-x">(X)</span> <strong id="pg-score-x">4</strong></span>
+              <span class="pg-score-vs">VS</span>
+              <span class="pg-score-p2"><strong id="pg-score-o">3</strong> <span class="pg-mark-o">(O)</span> Opponent</span>
+            </div>
+
+            <div class="pg-lb-header">
+              <img class="pg-lb-icon" src="assets/icon-trophy.svg" alt="" draggable="false" />
+              <span>LEADERBOARD</span>
+            </div>
+
+            <div class="pg-lb-frame" role="table" aria-label="Post-Game Top 10 Leaderboard">
+              <div class="sr-only" role="rowgroup">
+                <div role="row">
+                  <span role="columnheader">Rank</span>
+                  <span role="columnheader">Player</span>
+                  <span role="columnheader">Win Rate</span>
+                </div>
+              </div>
+              <div class="pg-lb-rows" id="pg-lb-rows" role="rowgroup"></div>
+              <div role="rowgroup">
+                <div class="pg-lb-self" id="pg-lb-self" role="row">
+                  <span class="pg-rank" role="cell">#14</span>
+                  <span class="pg-player" role="cell">
+                    <img class="pg-avatar" src="assets/avatar-p1.png" alt="" draggable="false" />
+                    <span>CSEliot (YOU)</span>
+                  </span>
+                  <span class="pg-pct" role="cell">18%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pg-actions" id="pg-actions" role="group" aria-label="Post-Game Actions">
+              <button class="pg-btn is-selected" type="button" data-pg-action="replay" aria-current="true">
+                <span class="pg-btn-accent pg-accent-teal" aria-hidden="true"></span>
+                <span class="pg-btn-chevron" aria-hidden="true">&raquo;</span>
+                <span class="pg-btn-label">REPLAY</span>
+              </button>
+              <button class="pg-btn" type="button" data-pg-action="main-menu">
+                <span class="pg-btn-accent pg-accent-red" aria-hidden="true"></span>
+                <span class="pg-btn-chevron" aria-hidden="true">&raquo;</span>
+                <span class="pg-btn-label">MAIN MENU</span>
+              </button>
+              <button class="pg-btn" type="button" data-pg-action="snap-back">
+                <span class="pg-btn-accent pg-accent-blue" aria-hidden="true"></span>
+                <span class="pg-btn-chevron" aria-hidden="true">&raquo;</span>
+                <span class="pg-btn-label">SNAP BACK</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pg-controls-legend-shell">
+          <div class="pg-controls-legend" aria-label="Post-Game Controls">
+            <div class="pg-ctrl-row"><span class="pg-key">DRAG</span><span>SPIN A LAYER</span></div>
+            <div class="pg-ctrl-row"><span class="pg-key">R</span><span class="pg-key">F</span><span>ROTATE</span></div>
+            <div class="pg-ctrl-row"><span class="pg-key">O</span><span class="pg-key">P</span><span class="pg-key">K</span><span class="pg-key">L</span><span>SPIN</span></div>
+            <div class="pg-ctrl-row"><span class="pg-key">Q</span><span>MAIN MENU</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRACTICE V4 HUD (In-game palette, no teal/gold) -->
+      <section id="practice-screen" class="practice-screen" aria-label="Practice Mode">
+        <div class="pr-badge-shell">
+          <div class="pr-badge">
+            <span class="pr-badge-label">PRACTICE</span>
+            <span class="pr-badge-slashes" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="pr-banner-wrap">
+          <img class="pr-banner-bg" src="assets/banner-callout.svg" alt="" draggable="false" />
+          <span class="pr-banner-text">DRAG A ROW OR COLUMN TO SPIN</span>
+        </div>
+
+        <div class="pr-controls" aria-label="Practice Controls">
+          <span class="pr-controls-accent" aria-hidden="true"></span>
+          <div class="pr-ctrl-rows">
+            <div class="pr-ctrl-row"><span class="pr-key">DRAG</span><span>SPIN A LAYER</span></div>
+            <div class="pr-ctrl-row">
+              <span class="pr-key">O</span><span class="pr-key">P</span><span class="pr-key">K</span><span class="pr-key">L</span><span>SPIN</span>
+              <button type="button" id="btn-pr-menu" class="pr-key pr-key-btn" title="Return to Play Menu (Q)">HOLD Q</button><span>MENU</span>
+            </div>
+            <div class="pr-ctrl-row">
+              <button type="button" id="btn-pr-shuffle" class="pr-key pr-key-btn" title="Scramble Cube (T)">T</button><span>NEW SHUFFLE</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Discreet Demo Controls Launcher -->
+      <div class="demo-launcher">
+        <button id="chip-menu" class="demo-chip match-only" type="button" title="Return to Main Menu">MENU</button>
+        <button id="demo-toggle" class="demo-chip match-only" type="button" aria-expanded="false" aria-controls="demo-drawer" title="Toggle Demo Controls (Tab)">DEMO</button>
+        <a class="demo-chip" href="assets.html" title="Inspect Exported Assets">ASSETS</a>
+      </div>
+
+      <!-- Collapsible Demo Control Drawer -->
+      <aside id="demo-drawer" class="demo-drawer" aria-label="Demo State Controls">
+        <div class="drawer-head">
+          <span>HUD DEMO CONTROLS</span>
+          <button id="drawer-close" type="button" aria-label="Close demo controls">&times;</button>
+        </div>
+        <div class="drawer-body">
+          <div class="drawer-group">
+            <label>Active Turn &amp; Prompt</label>
+            <div class="btn-row">
+              <button id="btn-turn-p1" type="button" class="btn-p1">Place Marker (P1)</button>
+              <button id="btn-turn-p2" type="button" class="btn-p2">Solve Cube (P2)</button>
+            </div>
+          </div>
+
+          <div class="drawer-group">
+            <label>Timer &amp; Phase</label>
+            <div class="btn-row">
+              <button id="btn-pause" type="button">Pause Timer</button>
+              <button id="btn-low-time" type="button">Low Time (4s)</button>
+            </div>
+            <div class="btn-row">
+              <button id="btn-phase" type="button">Toggle Phase</button>
+              <button id="btn-ko" type="button" class="btn-ko">Trigger GAME!</button>
+            </div>
+          </div>
+
+          <div class="drawer-group">
+            <label for="win-slider">P1 Win Rate: <strong id="win-readout">15%</strong></label>
+            <input id="win-slider" type="range" min="0" max="100" value="15" />
+          </div>
+
+          <div class="drawer-group">
+            <label>Audio &amp; Match</label>
+            <div class="btn-row">
+              <button id="btn-sfx" type="button">SFX: ON</button>
+              <button id="btn-reset" type="button">Reset Match</button>
+            </div>
+            <div class="btn-row">
+              <button id="btn-open-postgame" type="button">Post-Game View</button>
+              <button id="btn-back-to-menu" type="button">Main Menu</button>
+            </div>
+          </div>
+
+          <p class="drawer-tip">
+            Click front tiles or press <b>QWE/ASD/ZXC</b> to place a mark, <b>O/P/K/L</b> or <b>drag</b> cube to spin, <b>Tab</b> to toggle drawer.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="menu.js"></script>
+</body>
+</html>

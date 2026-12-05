@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 148" fill="none">
+  <defs>
+    <linearGradient id="revCyan" x1="210" y1="138" x2="290" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="50%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#CFFAFE"/>
+    </linearGradient>
+    <linearGradient id="revCrimson" x1="260" y1="138" x2="340" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BE123C"/>
+      <stop offset="60%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#FDA4AF"/>
+    </linearGradient>
+    <filter id="rDrop" x="-4%" y="-6%" width="108%" height="120%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+  <g filter="url(#rDrop)">
+    <!-- Clean continuous 15-deg outer plate -->
+    <polygon points="8,8 368,8 333,140 8,140" fill="#0D0E12" stroke="#FFFFFF" stroke-width="2.6"/>
+    <polygon points="10,10 364,10 353,50 10,50" fill="#0B0C10"/>
+    <polygon points="10,50 353,50 330,138 10,138" fill="#181A20"/>
+    <!-- Seamless 15-deg-parallel cyan & crimson interior energy slashes -->
+    <polygon points="212,138 246,10 296,10 262,138" fill="url(#revCyan)"/>
+    <polygon points="262,138 296,10 334,10 300,138" fill="url(#revCrimson)"/>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#F7F8FA"/>
+      <stop offset="100%" stop-color="#E6E9EF"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#centerGlow)"/>
+  <!-- Left dynamic diagonal Smash slashes -->
+  <g fill="#D8DDE6" fill-opacity="0.55">
+    <polygon points="0,340 280,0 340,0 0,415"/>
+    <polygon points="0,560 460,0 500,0 0,610"/>
+    <polygon points="0,780 180,550 220,550 0,830"/>
+    <polygon points="0,980 260,660 285,660 0,1015"/>
+  </g>
+  <!-- Right dynamic diagonal Smash slashes -->
+  <g fill="#D8DDE6" fill-opacity="0.55">
+    <polygon points="1920,380 1560,820 1605,820 1920,435"/>
+    <polygon points="1920,540 1480,1080 1550,1080 1920,625"/>
+    <polygon points="1920,740 1645,1080 1685,1080 1920,790"/>
+    <polygon points="1920,210 1740,430 1765,430 1920,240"/>
+  </g>
+  <!-- Faint Smash-style X watermarks at outer edges -->
+  <g stroke="#CBD2DC" stroke-width="10" stroke-opacity="0.45">
+    <path d="M52 770 L108 826 M108 770 L52 826"/>
+    <path d="M1818 332 L1874 388 M1874 332 L1818 388"/>
+  </g>
+</svg>

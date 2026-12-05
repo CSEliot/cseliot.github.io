@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 132" fill="none">
+  <defs>
+    <filter id="tDrop" x="-5%" y="-8%" width="110%" height="122%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <g filter="url(#tDrop)">
+    <!-- Twin parallel jet-black Smash diagonal slashes (primary bold + thinner companion) -->
+    <polygon points="12,116 276,8 312,8 48,116" fill="#0B0C10"/>
+    <polygon points="24,113 280,11 289,11 33,113" fill="#FFFFFF" fill-opacity="0.1"/>
+    <polygon points="56,116 320,8 336,8 72,116" fill="#0B0C10"/>
+  </g>
+</svg>

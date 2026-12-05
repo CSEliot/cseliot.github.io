@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 144" fill="none">
+  <defs>
+    <linearGradient id="p1Red" x1="0" y1="0" x2="480" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8242E"/>
+      <stop offset="55%" stop-color="#D11622"/>
+      <stop offset="100%" stop-color="#9E0D17"/>
+    </linearGradient>
+    <linearGradient id="p1RedBand" x1="115" y1="78" x2="355" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DE1A26"/>
+      <stop offset="100%" stop-color="#B0101B"/>
+    </linearGradient>
+    <linearGradient id="p1Dark" x1="0" y1="16" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191C22"/>
+      <stop offset="100%" stop-color="#0B0C10"/>
+    </linearGradient>
+    <filter id="drop" x="-4%" y="-6%" width="108%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+  <g filter="url(#drop)">
+    <!-- Outer 15-deg crimson shell with TRUE transparent avatar cutout window -->
+    <path fill-rule="evenodd" clip-rule="evenodd"
+          d="M10,8 L470,8 L436,136 L10,136 Z M378,16 L458,16 L428,128 L348,128 Z"
+          fill="url(#p1Red)"/>
+    <!-- Left X-emblem dark well (flush to 15-deg divider) -->
+    <polygon points="16,16 136,16 106,128 16,128" fill="url(#p1Dark)"/>
+    <!-- Compact P1 crimson corner tag (inside well, never breaks outer keyline) -->
+    <polygon points="16,16 78,16 71.5,40 16,40" fill="url(#p1Red)"/>
+    <!-- Center top dark name band (flush to divider, clean 6px pillar before avatar) -->
+    <polygon points="136,16 372,16 355.4,78 119.4,78" fill="url(#p1Dark)"/>
+    <!-- Center bottom crimson stat band -->
+    <polygon points="119.4,78 355.4,78 342,128 106,128" fill="url(#p1RedBand)"/>
+    <!-- Single crisp 15-deg white divider between X well and center bar -->
+    <line x1="136" y1="16" x2="106" y2="128" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.85"/>
+    <!-- Subtle crisp dark inner edge on avatar cutout (no stacked double bezels) -->
+    <polygon points="378,16 458,16 428,128 348,128" fill="none" stroke="#0B0C10" stroke-width="2"/>
+    <!-- ONE clean uninterrupted outer white keyline -->
+    <polygon points="13,11 466,11 433,133 13,133" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.92"/>
+  </g>
+</svg>

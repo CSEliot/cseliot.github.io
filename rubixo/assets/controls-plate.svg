@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 120" fill="none">
+  <defs>
+    <filter id="cDrop" x="-4%" y="-8%" width="108%" height="124%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+  <g filter="url(#cDrop)">
+    <!-- Clean continuous 15-deg footer plate (dx=-28 over dy=104) -->
+    <polygon points="36,8 372,8 372,112 8,112" fill="#0E1015" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="2.4"/>
+    <!-- Clean 15-deg-parallel crimson left accent bar -->
+    <polygon points="36,8 50,8 22,112 8,112" fill="#E61E2A"/>
+    <!-- Subtle parallel inner sheen -->
+    <polygon points="50,8 57,8 29,112 22,112" fill="#FFFFFF" fill-opacity="0.18"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" fill="none">
+  <defs>
+    <linearGradient id="searchDark" x1="0" y1="0" x2="720" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D222D"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <filter id="scDrop" x="-3%" y="-8%" width="106%" height="120%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <g filter="url(#scDrop)">
+    <!-- True 15-deg slanted container (dx=-45 over dy=168) -->
+    <polygon points="51,6 720,6 720,174 6,174" fill="url(#searchDark)"/>
+    <!-- Crisp 15-deg cyan left accent slash -->
+    <polygon points="51,6 67,6 22,174 6,174" fill="#06B6D4"/>
+    <!-- Subtle inner parallel sheen -->
+    <polygon points="67,6 75,6 30,174 22,174" fill="#FFFFFF" fill-opacity="0.16"/>
+    <!-- Uninterrupted 2px white inner keyline -->
+    <polyline points="720,9 53,9 10,171 720,171" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.9"/>
+  </g>
+</svg>

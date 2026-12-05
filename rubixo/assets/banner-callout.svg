@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 86" fill="none">
+  <defs>
+    <linearGradient id="crimsonTrim" x1="86" y1="0" x2="572" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E61E2A"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="590" y1="74" x2="618" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="55%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+    <filter id="bDrop" x="-4%" y="-12%" width="108%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+  <g filter="url(#bDrop)">
+    <!-- Clean 15-deg-parallel left speed-shards (centered layout around x=320) -->
+    <polygon points="38,16 50,16 34,74 22,74" fill="#0B0C10"/>
+    <polygon points="60,16 74,16 58,74 44,74" fill="#E61E2A"/>
+    <!-- Clean continuous 15-deg main callout ribbon (center x=320) -->
+    <polygon points="86,16 570,16 554,74 70,74" fill="#0B0C10" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Crisp crimson top keyline bar -->
+    <polygon points="88,10 572,10 570,15 86,15" fill="url(#crimsonTrim)"/>
+    <!-- Clean 15-deg-parallel right energy shards -->
+    <polygon points="582,16 596,16 580,74 566,74" fill="#E61E2A"/>
+    <polygon points="606,16 618,16 602,74 590,74" fill="url(#goldTrim)"/>
+  </g>
+</svg>
