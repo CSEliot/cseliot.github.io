@@ -111,6 +111,34 @@
             </button>
           </div>
 
+          <!-- PRACTICE SUBMENU (Puzzles & VS Bot) -->
+          <div id="panel-practice-menu" class="menu-panel" role="group" aria-label="Practice Menu">
+            <button id="hdr-practice-back" class="menu-header-btn" type="button" title="Back to Play Menu (Esc)">
+              <img class="menu-header-bg" src="assets/menu-group-header.svg" alt="" draggable="false" />
+              <span class="menu-header-chevron" aria-hidden="true">&#9666;</span>
+              <span class="menu-header-label">PRACTICE</span>
+              <span class="menu-header-hint">ESC BACK</span>
+            </button>
+
+            <button class="menu-row is-selected" type="button" data-action="open-puzzles" data-prop="puzzles" aria-current="true">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#06b6d4" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">PUZZLES</span>
+              <img class="menu-row-icon" src="assets/icon-cube.svg" alt="" draggable="false" />
+            </button>
+
+            <button class="menu-row" type="button" data-action="open-vsbot" data-prop="vsbot">
+              <img class="menu-row-bg menu-row-bg-idle" src="assets/menu-bar-idle.svg" alt="" draggable="false" />
+              <img class="menu-row-bg menu-row-bg-active" src="assets/menu-bar-active.svg" alt="" draggable="false" />
+              <span class="menu-row-accent" style="--row-accent:#e61e2a" aria-hidden="true"></span>
+              <span class="menu-row-chevron" aria-hidden="true">&raquo;</span>
+              <span class="menu-row-label">VS BOT</span>
+              <img class="menu-row-icon" src="assets/icon-gamepad.svg" alt="" draggable="false" />
+            </button>
+          </div>
+
           <!-- SETTINGS (mirrors rubixo SettingsRow: SFX, Music, Credits) -->
           <div id="panel-settings" class="menu-panel" role="group" aria-label="Settings">
             <button id="hdr-settings-back" class="menu-header-btn" type="button" title="Back to Main Menu (Esc)">
@@ -325,9 +353,9 @@
           </div>
           <div id="prop-caption" class="prop-caption">PLAY</div>
         </div>
-
-        <div id="menu-toast" class="menu-toast" role="status" aria-live="polite"></div>
       </div>
+
+      <div id="menu-toast" class="menu-toast" role="status" aria-live="polite"></div>
 
       <!-- TOP-LEFT: Player 1 HUD -->
       <section id="hud-p1" class="hud-plate hud-p1 is-active" aria-label="Player 1 HUD">
@@ -358,10 +386,11 @@
         <div class="timer-paused-pill" id="timer-paused-pill" aria-hidden="true">PAUSED</div>
       </section>
 
-      <!-- TOP-RIGHT: Player 2 HUD (Exact mirror of P1, with reserved avatar slot) -->
+      <!-- TOP-RIGHT: Player 2 HUD (Exact mirror of P1, with reserved avatar slot / VS Bot mascot) -->
       <section id="hud-p2" class="hud-plate hud-p2" aria-label="Player 2 HUD">
         <div class="avatar-frame avatar-frame-p2" title="Opponent Avatar Slot (reserved)">
           <span class="avatar-placeholder" aria-hidden="true">?</span>
+          <img id="p2-bot-avatar" class="p2-bot-avatar" src="assets/mascot/animations/idle-blink.webp" alt="RubiXO Bot" draggable="false" />
         </div>
         <img class="plate-bg" src="assets/p2-plate.svg" alt="" draggable="false" />
         <div class="p2-info">
@@ -372,6 +401,11 @@
         <div class="p2-tag">P2</div>
         <div class="turn-badge" aria-hidden="true">TURN &#9664;</div>
       </section>
+
+      <!-- VS Bot Reaction Speech Bubble -->
+      <div id="bot-callout" class="bot-callout" aria-live="polite" aria-hidden="true">
+        <span id="bot-callout-text">Ready to play!</span>
+      </div>
 
       <!-- CENTER: Interactive 3D Rubik's Cube (faked gameplay) -->
       <section class="cube-arena" aria-label="Interactive 3D Rubik's Cube">
@@ -550,8 +584,89 @@
         </div>
       </section>
 
+      <!-- DAILY PUZZLES HUD (Concept v1-a-mascot-teal + Practice-style bottom-left controls) -->
+      <section id="puzzles-screen" class="puzzles-screen" aria-label="Daily Puzzle">
+        <div class="pr-controls pz-controls" aria-label="Puzzle Controls">
+          <span class="pr-controls-accent" aria-hidden="true"></span>
+          <div class="pr-ctrl-rows">
+            <div class="pr-ctrl-row"><span class="pr-key">DRAG</span><span>SPIN A LAYER</span></div>
+            <div class="pr-ctrl-row">
+              <span class="pr-key">O</span><span class="pr-key">P</span><span class="pr-key">K</span><span class="pr-key">L</span><span>SPIN</span>
+              <button type="button" id="btn-pz-menu" class="pr-key pr-key-btn" title="Return to Practice Menu (Hold Q)">HOLD Q</button><span>MENU</span>
+            </div>
+            <div class="pr-ctrl-row">
+              <span class="pr-key">CLICK</span><span class="pr-key">QWE</span><span>MARK</span>
+              <button type="button" id="btn-pz-retry-key" class="pr-key pr-key-btn" title="Retry Puzzle (T)">T</button><span>RETRY</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="pz-hud-shell" aria-label="Daily Puzzle Guide">
+          <div class="pz-hud">
+            <header class="pz-header">
+              <button type="button" id="btn-pz-back" class="pz-icon-btn" title="Back to Practice Menu (Esc)" aria-label="Back to Practice Menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <img class="pz-header-cube" src="assets/icon-cube.svg" alt="" draggable="false" />
+              <h2 class="pz-title">DAILY PUZZLE</h2>
+              <button type="button" id="btn-pz-sound" class="pz-icon-btn pz-sound-btn" title="Toggle SFX" aria-label="Toggle SFX" aria-pressed="true">
+                <svg class="pz-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="pz-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="pz-header-magenta" aria-hidden="true"></span>
+            </header>
+
+            <div class="pz-date-row">
+              <button type="button" id="btn-pz-prev-day" class="pz-day-arrow" title="Older puzzle" aria-label="Previous day puzzle">&lsaquo;</button>
+              <div class="pz-date-wrap">
+                <button type="button" id="btn-pz-date" class="pz-date-pill" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="pz-date-label">DEC 5, 2026</span>
+                  <span class="pz-date-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div id="pz-date-dropdown" class="pz-date-dropdown" role="listbox" aria-label="Select puzzle day"></div>
+              </div>
+              <button type="button" id="btn-pz-next-day" class="pz-day-arrow" title="Newer puzzle" aria-label="Next day puzzle">&rsaquo;</button>
+            </div>
+
+            <div class="pz-guide-row">
+              <div class="pz-mascot-wrap">
+                <img id="pz-mascot" class="pz-mascot" src="assets/mascot/animations/idle-blink.webp" alt="RubiXO Guide" draggable="false" />
+              </div>
+              <div class="pz-bubble" aria-live="polite">
+                <div class="pz-bubble-head" id="pz-bubble-head">
+                  <span class="pz-bubble-icon is-info" id="pz-bubble-icon" aria-hidden="true">X</span>
+                  <span class="pz-bubble-title" id="pz-bubble-title">Find the winning move</span>
+                </div>
+                <p class="pz-bubble-body" id="pz-bubble-body">You play as X. Place one mark to complete a 3-in-a-row line!</p>
+              </div>
+            </div>
+
+            <div id="pz-hearts" class="pz-hearts" role="status" aria-label="Remaining attempts"></div>
+
+            <div class="pz-bottom">
+              <div class="pz-solved-stat" id="pz-solved-count">Solved by 12,480</div>
+              <button type="button" id="btn-pz-retry" class="pz-retry-btn">
+                <span class="pz-retry-glint" aria-hidden="true"></span>
+                <svg class="pz-retry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="pz-retry-label">RETRY</span>
+              </button>
+              <div class="pz-utility-row">
+                <button type="button" id="btn-pz-share" class="pz-util-btn" title="Copy puzzle summary" aria-label="Share puzzle summary">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" fill="currentColor"/><circle cx="6" cy="12" r="2.5" fill="currentColor"/><circle cx="18" cy="19" r="2.5" fill="currentColor"/><path d="m8.3 10.9 7.4-4.6m-7.4 6.8 7.4 4.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+                </button>
+                <button type="button" id="btn-pz-hint" class="pz-hint-btn" title="Ask RubiXO for a hint">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-18a6 6 0 0 0-3.5 10.9c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>HINT</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
       <!-- Discreet Demo Controls Launcher -->
       <div class="demo-launcher">
+        <button id="chip-bot-diff" class="demo-chip vsbot-only" type="button" title="Cycle Bot Difficulty">BOT: NORMAL</button>
         <button id="chip-menu" class="demo-chip match-only" type="button" title="Return to Main Menu">MENU</button>
         <button id="demo-toggle" class="demo-chip match-only" type="button" aria-expanded="false" aria-controls="demo-drawer" title="Toggle Demo Controls (Tab)">DEMO</button>
         <a class="demo-chip" href="assets.html" title="Inspect Exported Assets">ASSETS</a>
@@ -611,5 +726,6 @@
 
   <script src="app.js"></script>
   <script src="menu.js"></script>
+  <script src="puzzles.js"></script>
 </body>
 </html>

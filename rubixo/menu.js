@@ -7,13 +7,14 @@
   const miniCube = document.getElementById("mini-cube");
 
   const panels = {
-    main:        document.getElementById("panel-main"),
-    play:        document.getElementById("panel-play"),
-    settings:    document.getElementById("panel-settings"),
-    searching:   document.getElementById("panel-searching"),
-    leaderboard: document.getElementById("panel-leaderboard"),
-    howtoplay:   document.getElementById("panel-howtoplay"),
-    credits:     document.getElementById("panel-credits"),
+    main:           document.getElementById("panel-main"),
+    play:           document.getElementById("panel-play"),
+    "practice-menu": document.getElementById("panel-practice-menu"),
+    settings:       document.getElementById("panel-settings"),
+    searching:      document.getElementById("panel-searching"),
+    leaderboard:    document.getElementById("panel-leaderboard"),
+    howtoplay:      document.getElementById("panel-howtoplay"),
+    credits:        document.getElementById("panel-credits"),
   };
 
   // Searching elements
@@ -30,7 +31,8 @@
     lastNonZeroSfx: 80,
   };
 
-  let currentScreen = "main"; // "main" | "play" | "settings" | "searching" | "match"
+  let currentScreen = "main"; // "main" | "play" | "practice-menu" | "puzzles" | "vsbot" | "settings" | "searching" | "match"
+  let lastPlayMode = "match"; // "match" | "vsbot"
   let searchSeconds = 0;
   let searchInterval = null;
   let autoMatchTimeout = null;
@@ -43,6 +45,8 @@
   const PROP_THEMES = {
     play:        { label: "PLAY",        front: "#e61e2a", right: "#1878f0", top: "#f8fafc", back: "#f97316", left: "#22c55e", bottom: "#facc15" },
     practice:    { label: "PRACTICE",    front: "#06b6d4", right: "#1878f0", top: "#f8fafc", back: "#0d9488", left: "#22c55e", bottom: "#facc15" },
+    puzzles:     { label: "PUZZLES",     front: "#06b6d4", right: "#84cc16", top: "#f8fafc", back: "#1878f0", left: "#facc15", bottom: "#0b0c10" },
+    vsbot:       { label: "VS BOT",      front: "#e61e2a", right: "#1878f0", top: "#f8fafc", back: "#facc15", left: "#06b6d4", bottom: "#0b0c10" },
     ranked:      { label: "RANKED",      front: "#e61e2a", right: "#facc15", top: "#f8fafc", back: "#b91c1c", left: "#1878f0", bottom: "#0b0c10" },
     howtoplay:   { label: "HOW TO PLAY", front: "#1878f0", right: "#38bdf8", top: "#f8fafc", back: "#0ea5e9", left: "#facc15", bottom: "#22c55e" },
     leaderboard: { label: "LEADERBOARD", front: "#facc15", right: "#f59e0b", top: "#fef08a", back: "#e61e2a", left: "#1878f0", bottom: "#0b0c10" },
@@ -136,6 +140,7 @@
 
   function enterMatch() {
     stopSearchTimers();
+    lastPlayMode = "match";
     playNavSfx(620);
     setScreen("match");
     if (window.RubixoHud && typeof window.RubixoHud.enterMatch === "function") {
@@ -143,9 +148,23 @@
     }
   }
 
+  function enterVsBot() {
+    stopSearchTimers();
+    lastPlayMode = "vsbot";
+    playNavSfx(620);
+    setScreen("vsbot");
+    if (window.RubixoHud && typeof window.RubixoHud.enterVsBot === "function") {
+      const diff = window.RubixoPuzzles?.getBotDifficulty?.() || "NORMAL";
+      window.RubixoHud.enterVsBot(diff);
+    }
+  }
+
   function setScreen(next, opts = {}) {
     if (currentScreen === "searching" && next !== "searching") {
       stopSearchTimers();
+    }
+    if (currentScreen === "puzzles" && next !== "puzzles") {
+      window.RubixoPuzzles?.exit?.();
     }
     currentScreen = next;
     stage.dataset.screen = next;
@@ -154,7 +173,7 @@
       if (el) el.classList.toggle("is-visible", name === next);
     });
 
-    if (next === "match" || next === "postgame" || next === "practice") {
+    if (next === "match" || next === "vsbot" || next === "postgame" || next === "practice" || next === "puzzles") {
       if (next === "postgame") {
         const pgBtns = document.querySelectorAll("#pg-actions .pg-btn");
         pgBtns.forEach((b, i) => {
@@ -170,6 +189,8 @@
         if (window.RubixoHud && typeof window.RubixoHud.enterPractice === "function") {
           window.RubixoHud.enterPractice();
         }
+      } else if (next === "puzzles") {
+        window.RubixoPuzzles?.enter?.();
       }
       return;
     }
@@ -281,8 +302,15 @@
         setScreen("leaderboard", { resetSelection: true });
         break;
       case "open-practice":
+        playNavSfx(560);
+        setScreen("practice-menu", { resetSelection: true });
+        break;
+      case "open-puzzles":
         playNavSfx(600);
-        setScreen("practice");
+        setScreen("puzzles");
+        break;
+      case "open-vsbot":
+        enterVsBot();
         break;
       case "open-howtoplay":
         playNavSfx(560);
@@ -314,6 +342,10 @@
   document.getElementById("hdr-play-back")?.addEventListener("click", () => {
     playNavSfx(320);
     setScreen("main");
+  });
+  document.getElementById("hdr-practice-back")?.addEventListener("click", () => {
+    playNavSfx(320);
+    setScreen("play");
   });
   document.getElementById("hdr-settings-back")?.addEventListener("click", () => {
     playNavSfx(320);
@@ -354,9 +386,12 @@
     if (currentScreen === "play" || currentScreen === "settings" || currentScreen === "leaderboard" || currentScreen === "postgame") {
       playNavSfx(320);
       setScreen("main");
-    } else if (currentScreen === "searching" || currentScreen === "howtoplay" || currentScreen === "practice") {
+    } else if (currentScreen === "searching" || currentScreen === "howtoplay" || currentScreen === "practice" || currentScreen === "practice-menu") {
       playNavSfx(300);
       setScreen("play");
+    } else if (currentScreen === "puzzles" || currentScreen === "vsbot") {
+      playNavSfx(300);
+      setScreen("practice-menu");
     } else if (currentScreen === "credits") {
       playNavSfx(300);
       setScreen("settings");
@@ -517,7 +552,8 @@
   function activatePgBtn(btn) {
     const act = btn?.dataset.pgAction;
     if (act === "replay") {
-      enterMatch();
+      if (lastPlayMode === "vsbot") enterVsBot();
+      else enterMatch();
     } else if (act === "main-menu") {
       playNavSfx(320);
       setScreen("main");
@@ -551,9 +587,17 @@
     setScreen("postgame");
   });
 
-  // Keyboard navigation when in menu, practice, or post-game screens
+  // Keyboard navigation when in menu, practice, puzzles, or post-game screens
   window.addEventListener("keydown", (ev) => {
-    if (currentScreen === "match") return;
+    if (currentScreen === "match" || currentScreen === "vsbot") return;
+
+    if (currentScreen === "puzzles") {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        stepBack();
+      }
+      return;
+    }
 
     if (currentScreen === "practice") {
       if (ev.key === "Escape" || ev.key === "q" || ev.key === "Q") {
@@ -637,7 +681,7 @@
       if (currentScreen === "settings") {
         const kind = current?.dataset.volRow;
         if (kind) { ev.preventDefault(); stepVolume(kind, -10); }
-      } else if (currentScreen === "play") {
+      } else if (currentScreen === "play" || currentScreen === "practice-menu") {
         ev.preventDefault();
         stepBack();
       }
@@ -664,12 +708,21 @@
   const initialPage = Number(params.get("page"));
   renderHtpPage(Number.isFinite(initialPage) && initialPage >= 1 ? initialPage - 1 : 3);
 
-  const VALID_SCREENS = ["play", "settings", "searching", "match", "leaderboard", "postgame", "practice", "howtoplay", "credits"];
+  const VALID_SCREENS = ["play", "practice-menu", "puzzles", "vsbot", "settings", "searching", "match", "leaderboard", "postgame", "practice", "howtoplay", "credits"];
   if (VALID_SCREENS.includes(initial)) {
     if (initial === "searching") startSearching();
     else if (initial === "match") enterMatch();
+    else if (initial === "vsbot") enterVsBot();
     else setScreen(initial, { resetSelection: true });
   } else {
     setScreen("main", { resetSelection: true });
   }
+
+  window.RubixoMenu = {
+    setScreen,
+    stepBack,
+    showToast,
+    playNavSfx,
+    getScreen: () => currentScreen,
+  };
 })();

@@ -3,22 +3,29 @@
    Left-half 3D cube stays constant across menu paging.
    ========================================= */
 
-/* Hide match HUD plates while in menu or post-game screens */
-.stage:not([data-screen="match"]):not([data-screen="practice"]) .hud-plate,
-.stage:not([data-screen="match"]) #hud-p2,
-.stage:not([data-screen="match"]) .hud-timer,
-.stage:not([data-screen="match"]) .hud-turns,
-.stage:not([data-screen="match"]) .hud-banner,
-.stage:not([data-screen="match"]) .hud-bottom-right,
-.stage:not([data-screen="match"]) .ko-overlay,
-.stage:not([data-screen="match"]) .match-only {
+/* Hide match HUD plates while in menu, post-game, or puzzles screens */
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]):not([data-screen="practice"]) .hud-plate,
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]) #hud-p2,
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]) .hud-timer,
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]) .hud-turns,
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]) .hud-banner,
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]) .hud-bottom-right,
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]) .ko-overlay,
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]) .match-only {
   display: none !important;
 }
 
-/* Hide menu layer while in live match, post-game, or practice */
+.stage:not([data-screen="vsbot"]) .vsbot-only,
+.stage:not([data-screen="vsbot"]) .bot-callout {
+  display: none !important;
+}
+
+/* Hide menu layer while in live match, vsbot, post-game, practice, or puzzles */
 .stage[data-screen="match"] .menu-layer,
+.stage[data-screen="vsbot"] .menu-layer,
 .stage[data-screen="postgame"] .menu-layer,
-.stage[data-screen="practice"] .menu-layer {
+.stage[data-screen="practice"] .menu-layer,
+.stage[data-screen="puzzles"] .menu-layer {
   display: none !important;
 }
 
@@ -53,16 +60,16 @@
 }
 
 /* Warm light backdrop + reflective glass floor in menu screens only */
-.stage:not([data-screen="match"]):not([data-screen="postgame"]):not([data-screen="practice"]) {
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]):not([data-screen="postgame"]):not([data-screen="practice"]):not([data-screen="puzzles"]) {
   background: linear-gradient(155deg, #f6f1e7 0%, #f3efe6 48%, #e4eff4 100%);
 }
 
-.stage:not([data-screen="match"]):not([data-screen="postgame"]):not([data-screen="practice"]) .bg-slashes {
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]):not([data-screen="postgame"]):not([data-screen="practice"]):not([data-screen="puzzles"]) .bg-slashes {
   opacity: 0.38;
 }
 
 /* Left-half hero cube pose in menu screens only */
-.stage:not([data-screen="match"]):not([data-screen="postgame"]):not([data-screen="practice"]) .cube-arena {
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]):not([data-screen="postgame"]):not([data-screen="practice"]):not([data-screen="puzzles"]) .cube-arena {
   left: 27%;
   top: 47.5%;
   width: 44%;
@@ -73,11 +80,13 @@
 }
 
 .stage[data-screen="match"] .cube-arena,
-.stage[data-screen="practice"] .cube-arena {
+.stage[data-screen="vsbot"] .cube-arena,
+.stage[data-screen="practice"] .cube-arena,
+.stage[data-screen="puzzles"] .cube-arena {
   transition: left 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), top 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
-.stage:not([data-screen="match"]):not([data-screen="postgame"]):not([data-screen="practice"]) .cube-root {
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]):not([data-screen="postgame"]):not([data-screen="practice"]):not([data-screen="puzzles"]) .cube-root {
   transform: rotateZ(-11deg) rotateX(-16deg) rotateY(12deg) !important;
 }
 
@@ -1785,10 +1794,593 @@
 }
 
 /* Menu-mode top-left discreet Assets shortcut */
-.stage:not([data-screen="match"]):not([data-screen="postgame"]):not([data-screen="practice"]) .demo-launcher {
+.stage:not([data-screen="match"]):not([data-screen="vsbot"]):not([data-screen="postgame"]):not([data-screen="practice"]):not([data-screen="puzzles"]) .demo-launcher {
   top: 2.4%;
   left: 1.5%;
   right: auto;
+}
+
+/* =========================================
+   VS BOT ADDITIONS (Mascot P2 Avatar + Callout)
+   ========================================= */
+.p2-bot-avatar {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0.35cqw;
+  background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0b0c10 100%);
+}
+
+.stage[data-screen="vsbot"] .p2-bot-avatar {
+  display: block;
+}
+
+.stage[data-screen="vsbot"] #hud-p2 .avatar-placeholder {
+  display: none;
+}
+
+.bot-callout {
+  position: absolute;
+  top: 19.6%;
+  right: 1.5%;
+  max-width: 24.5%;
+  padding: 0.45cqw 1.05cqw;
+  background: #ffffff;
+  color: #0f172a;
+  border: 0.14cqw solid #0b0c10;
+  border-left: 0.38cqw solid #1878f0;
+  border-radius: 0.45cqw;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.96cqw;
+  line-height: 1.2;
+  box-shadow: 0 0.45cqw 1.1cqw rgba(15, 23, 42, 0.28);
+  z-index: 25;
+  opacity: 0;
+  transform: translateY(-0.3cqw);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.stage[data-screen="vsbot"] .bot-callout.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stage[data-screen="vsbot"] .demo-launcher {
+  top: 26.8%;
+  right: 1.5%;
+}
+
+/* =========================================
+   DAILY PUZZLES HUD (v1-a-mascot-teal + Practice controls)
+   ========================================= */
+.puzzles-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  display: none;
+  pointer-events: none;
+}
+
+.stage[data-screen="puzzles"] .puzzles-screen {
+  display: block;
+}
+
+.stage[data-screen="puzzles"] .cube-arena {
+  left: 33%;
+  top: 47.5%;
+  width: 42%;
+  height: 70%;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.stage[data-screen="puzzles"] .demo-launcher {
+  top: 2.2%;
+  left: 1.5%;
+  right: auto;
+}
+
+.stage[data-screen="puzzles"] .menu-toast {
+  top: 7.4%;
+  bottom: auto;
+  left: 1.5%;
+}
+
+.pz-controls {
+  left: 0;
+  right: auto;
+  bottom: 0;
+  padding: 1.0cqw 2.9cqw 1.0cqw 1.45cqw;
+  clip-path: polygon(0 0, 91% 0, 100% 100%, 0 100%);
+}
+
+.pz-controls .pr-controls-accent {
+  left: auto;
+  right: 0;
+  width: 2.1cqw;
+  clip-path: polygon(0 0, 48% 0, 100% 100%, 52% 100%);
+}
+
+.pz-controls .pr-ctrl-row {
+  justify-content: flex-start;
+}
+
+/* Right-hand 15-deg Dark Slate Guide HUD Shell */
+.pz-hud-shell {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 38.2%;
+  padding-left: 0.24cqw;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, #cbd5e1 100%);
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(-0.8cqw 0 1.8cqw rgba(15, 23, 42, 0.34));
+  pointer-events: auto;
+}
+
+.pz-hud {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(168deg, #161b26 0%, #0e121a 55%, #090b11 100%);
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  padding: 1.35cqw 1.6cqw 1.35cqw 5.6cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #f8fafc;
+}
+
+/* Header Bar */
+.pz-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65cqw;
+  margin-left: 2.2cqw;
+  padding-bottom: 0.85cqw;
+  padding-right: 1.4cqw;
+  border-bottom: 0.1cqw solid rgba(255, 255, 255, 0.14);
+}
+
+.pz-header-magenta {
+  position: absolute;
+  right: -1.6cqw;
+  top: -1.35cqw;
+  bottom: -0.1cqw;
+  width: 1.55cqw;
+  background: linear-gradient(180deg, #db2777 0%, #be185d 100%);
+  clip-path: polygon(35% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.pz-icon-btn {
+  width: 2.35cqw;
+  height: 2.35cqw;
+  padding: 0.35cqw;
+  border: 0;
+  border-radius: 0.35cqw;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+.pz-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.pz-icon-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pz-sound-btn {
+  margin-left: auto;
+}
+
+.pz-sound-btn .pz-sound-off {
+  display: none;
+}
+
+.pz-sound-btn.is-muted .pz-sound-on {
+  display: none;
+}
+
+.pz-sound-btn.is-muted .pz-sound-off {
+  display: block;
+  color: #f87171;
+}
+
+.pz-header-cube {
+  width: 2.15cqw;
+  height: 2.15cqw;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.pz-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.85cqw;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  text-shadow: 0.12cqw 0.14cqw 0 #05070b;
+  white-space: nowrap;
+}
+
+/* Day Switcher Row */
+.pz-date-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7cqw;
+  margin-left: 1.5cqw;
+  z-index: 15;
+}
+
+.pz-day-arrow {
+  width: 2.2cqw;
+  height: 2.2cqw;
+  border: 0.1cqw solid rgba(255, 255, 255, 0.18);
+  background: #1e2636;
+  color: #e2e8f0;
+  font-size: 1.55cqw;
+  font-weight: 900;
+  line-height: 1;
+  transform: skewX(-15deg);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.pz-day-arrow:hover:not(:disabled) {
+  background: #0d9488;
+  border-color: #facc15;
+  color: #ffffff;
+}
+
+.pz-day-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pz-date-wrap {
+  position: relative;
+}
+
+.pz-date-pill {
+  padding: 0.42cqw 1.35cqw;
+  border: 0.11cqw solid rgba(255, 255, 255, 0.24);
+  background: #192130;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.18cqw;
+  letter-spacing: 0.06em;
+  transform: skewX(-15deg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.pz-date-pill:hover {
+  border-color: #22d3ee;
+  background: #222d42;
+}
+
+.pz-date-pill > span {
+  transform: skewX(15deg);
+}
+
+.pz-date-dropdown {
+  position: absolute;
+  top: calc(100% + 0.45cqw);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 14.5cqw;
+  background: #0f1520;
+  border: 0.14cqw solid #22d3ee;
+  border-radius: 0.45cqw;
+  padding: 0.32cqw;
+  box-shadow: 0 1cqw 2.4cqw rgba(0, 0, 0, 0.65);
+  display: none;
+  flex-direction: column;
+  gap: 0.2cqw;
+  z-index: 40;
+}
+
+.pz-date-dropdown.is-open {
+  display: flex;
+}
+
+.pz-date-opt {
+  border: 0;
+  background: transparent;
+  color: #e2e8f0;
+  padding: 0.45cqw 0.7cqw;
+  border-radius: 0.28cqw;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95cqw;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6cqw;
+}
+
+.pz-date-opt:hover {
+  background: rgba(34, 211, 238, 0.18);
+  color: #ffffff;
+}
+
+.pz-date-opt.is-active {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.pz-date-opt-tag {
+  font-size: 0.78cqw;
+  opacity: 0.85;
+}
+
+/* Mascot + Friendly Speech Bubble */
+.pz-guide-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  margin-left: 0.7cqw;
+}
+
+.pz-mascot-wrap {
+  width: 7.4cqw;
+  height: 7.4cqw;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.pz-mascot {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.45cqw 0.8cqw rgba(0, 0, 0, 0.55));
+}
+
+.pz-bubble {
+  position: relative;
+  flex: 1;
+  background: #fafaf7;
+  color: #111827;
+  border-radius: 0.85cqw;
+  padding: 0.85cqw 1.05cqw;
+  box-shadow: 0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.35);
+}
+
+.pz-bubble::before {
+  content: "";
+  position: absolute;
+  left: -0.65cqw;
+  top: 52%;
+  transform: translateY(-50%);
+  border-top: 0.55cqw solid transparent;
+  border-bottom: 0.55cqw solid transparent;
+  border-right: 0.72cqw solid #fafaf7;
+}
+
+.pz-bubble-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45cqw;
+  margin-bottom: 0.35cqw;
+}
+
+.pz-bubble-icon {
+  width: 1.45cqw;
+  height: 1.45cqw;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 0.88cqw;
+  line-height: 1;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.pz-bubble-icon.is-info  { background: #0d9488; }
+.pz-bubble-icon.is-wrong { background: #e61e2a; }
+.pz-bubble-icon.is-win   { background: #65a30d; }
+.pz-bubble-icon.is-hint  { background: #d97706; }
+
+.pz-bubble-title {
+  font-weight: 900;
+  font-size: 1.08cqw;
+  line-height: 1.15;
+  color: #0f172a;
+}
+
+.pz-bubble-body {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.96cqw;
+  line-height: 1.32;
+  color: #334155;
+}
+
+/* Hearts Row */
+.pz-hearts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72cqw;
+  margin-left: 0.3cqw;
+}
+
+.pz-heart {
+  width: 2.55cqw;
+  height: 2.55cqw;
+  transition: transform 0.22s cubic-bezier(0.2, 1.35, 0.35, 1), opacity 0.2s ease;
+}
+
+.pz-heart.is-full {
+  color: #84cc16;
+  filter: drop-shadow(0 0.22cqw 0.45cqw rgba(132, 204, 22, 0.32));
+}
+
+.pz-heart.is-broken {
+  color: #475569;
+  opacity: 0.88;
+  transform: scale(0.92);
+}
+
+.pz-heart.is-pop {
+  animation: hitPop 0.28s cubic-bezier(0.2, 1.35, 0.35, 1);
+}
+
+/* Bottom Section: Solved Stat + Big Teal/Gold Retry + Utilities */
+.pz-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.72cqw;
+}
+
+.pz-solved-stat {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.98cqw;
+  color: #94a3b8;
+  letter-spacing: 0.03em;
+}
+
+.pz-retry-btn {
+  position: relative;
+  width: 100%;
+  height: 4.5cqw;
+  border: 0.22cqw solid #facc15;
+  border-radius: 0.42cqw;
+  transform: skewX(-15deg);
+  background:
+    linear-gradient(122deg, transparent 58%, rgba(255, 255, 255, 0.24) 63%, rgba(255, 255, 255, 0.08) 70%, transparent 74%),
+    linear-gradient(180deg, #22d3ee 0%, #0d9488 50%, #0a6b74 100%);
+  box-shadow:
+    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.85),
+    inset 0 -0.14cqw 0 rgba(180, 83, 9, 0.65),
+    0 0.6cqw 1.4cqw rgba(13, 148, 136, 0.38);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 2.05cqw;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65cqw;
+  overflow: hidden;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.pz-retry-btn:hover {
+  transform: skewX(-15deg) scale(1.025);
+  filter: brightness(1.07);
+}
+
+.pz-retry-btn > *:not(.pz-retry-glint) {
+  position: relative;
+  z-index: 2;
+  transform: skewX(15deg);
+  text-shadow: 0.12cqw 0.14cqw 0 rgba(11, 12, 16, 0.65);
+}
+
+.pz-retry-glint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(224, 247, 250, 0.1) 74%, transparent 100%);
+  pointer-events: none;
+}
+
+.pz-retry-icon {
+  width: 2.0cqw;
+  height: 2.0cqw;
+  filter: drop-shadow(0.1cqw 0.12cqw 0 rgba(11, 12, 16, 0.65));
+}
+
+.pz-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.1cqw;
+}
+
+.pz-util-btn,
+.pz-hint-btn {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35cqw;
+  padding: 0.25cqw 0.45cqw;
+  border-radius: 0.3cqw;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.88cqw;
+  letter-spacing: 0.06em;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.pz-util-btn svg,
+.pz-hint-btn svg {
+  width: 1.45cqw;
+  height: 1.45cqw;
+}
+
+.pz-util-btn:hover,
+.pz-hint-btn:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pz-hint-btn {
+  color: #fde68a;
+}
+
+.pz-hint-btn:hover {
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.12);
+}
+
+.pz-icon-btn:focus-visible,
+.pz-day-arrow:focus-visible,
+.pz-date-pill:focus-visible,
+.pz-date-opt:focus-visible,
+.pz-retry-btn:focus-visible,
+.pz-util-btn:focus-visible,
+.pz-hint-btn:focus-visible {
+  outline: 0.16cqw solid #facc15;
+  outline-offset: 0.14cqw;
 }
 
 @keyframes lbPanelIn {

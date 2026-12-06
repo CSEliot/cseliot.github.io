@@ -14,6 +14,8 @@
     sfxEnabled: true,
     sfxVolume: 0.8,
     inMatch: false,
+    mode: "menu", // "menu" | "match" | "vsbot" | "practice" | "puzzles" | "postgame"
+    vsBotDifficulty: "NORMAL",
     rotX: -14,
     rotY: 4,
     dragging: false,
@@ -23,12 +25,21 @@
     prevTimer: 15,
   };
 
+  let botThinkTimeout = null;
+  let botSpinTimeout = null;
+  let puzzleMoveHandler = null;
+  let puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
+  let customFrontColors = null;
+  let customTopColors = null;
+
   // =========================================================
   // Elements
   // =========================================================
   const hudP1 = document.getElementById("hud-p1");
   const hudP2 = document.getElementById("hud-p2");
   const p1WinEl = document.getElementById("p1-win");
+  const p2NameEl = document.getElementById("p2-name");
+  const p2RankEl = document.getElementById("p2-rank");
   const hudTimer = document.getElementById("hud-timer");
   const timerBarFill = document.getElementById("timer-bar-fill");
   const timerValEl = document.getElementById("timer-value");
@@ -123,6 +134,8 @@
   let cubelets = [];
 
   function buildCubeModel() {
+    const frontPalette = customFrontColors || FRONT_INITIAL;
+    const topPalette = customTopColors || TOP_INITIAL;
     cubelets = [];
     for (let y = -1; y <= 1; y++) {
       for (let x = -1; x <= 1; x++) {
@@ -132,15 +145,15 @@
           cubelets.push({
             x, y, z,
             faces: {
-              front:  z === 1  ? FRONT_INITIAL[frontIdx] : "c-inner",
+              front:  z === 1  ? frontPalette[frontIdx] : "c-inner",
               back:   z === -1 ? "c-orange" : "c-inner",
-              top:    y === -1 ? TOP_INITIAL[topIdx] : "c-inner",
+              top:    y === -1 ? topPalette[topIdx] : "c-inner",
               bottom: y === 1  ? "c-white" : "c-inner",
               left:   x === -1 ? "c-blue" : "c-inner",
               right:  x === 1  ? "c-red" : "c-inner",
             },
             marks: { front: "", back: "", top: "", bottom: "", left: "", right: "" },
-            hasTopPuck: y === -1 && x === 0 && z === 1,
+            hasTopPuck: y === -1 && x === 0 && z === 1 && state.mode !== "puzzles",
           });
         }
       }
@@ -177,10 +190,36 @@
         if (side === "front" && c.z === 1) {
           const idx = (c.y + 1) * 3 + (c.x + 1);
           sticker.dataset.frontIndex = String(idx);
-          sticker.title = `Place mark (${MARK_KEYS[idx]})`;
+          sticker.title = state.mode === "puzzles"
+            ? `Try ${MARK_KEYS[idx]}`
+            : `Place mark (${MARK_KEYS[idx]})`;
+
+          if (state.mode === "puzzles") {
+            if (puzzleDecorations.wrongIdx === idx) {
+              sticker.classList.add("is-pz-wrong");
+              const badge = document.createElement("span");
+              badge.className = "pz-tile-badge is-wrong";
+              badge.innerHTML = "&#10005;";
+              sticker.appendChild(badge);
+            } else if (puzzleDecorations.winIndices.includes(idx)) {
+              sticker.classList.add("is-pz-win");
+              const badge = document.createElement("span");
+              badge.className = "pz-tile-badge is-win";
+              badge.innerHTML = "&#10003;";
+              sticker.appendChild(badge);
+            } else if (puzzleDecorations.hintIndices.includes(idx)) {
+              sticker.classList.add("is-pz-hint");
+            }
+          }
+
           sticker.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            if (state.inMatch && state.dragDelta < 6) {
+            if (state.dragDelta >= 6) return;
+            if (state.mode === "puzzles") {
+              if (typeof puzzleMoveHandler === "function") puzzleMoveHandler(idx);
+              return;
+            }
+            if (state.inMatch && (state.mode !== "vsbot" || state.activePlayer === "P1")) {
               placeMarkOnFront(idx);
             }
           });
@@ -256,11 +295,126 @@
     renderCube();
   }
 
+  function clearBotTimers() {
+    clearTimeout(botThinkTimeout);
+    clearTimeout(botSpinTimeout);
+    botThinkTimeout = null;
+    botSpinTimeout = null;
+  }
+
+  function emitBotEvent(type, detail = {}) {
+    window.dispatchEvent(new CustomEvent("rubixo-bot-event", {
+      detail: { type, difficulty: state.vsBotDifficulty, ...detail },
+    }));
+  }
+
+  const WIN_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6],
+  ];
+
+  function getFrontMarksArray() {
+    const marks = new Array(9).fill("");
+    for (let idx = 0; idx < 9; idx++) {
+      const col = idx % 3 - 1;
+      const row = Math.floor(idx / 3) - 1;
+      const c = cubelets.find((item) => item.x === col && item.y === row && item.z === 1);
+      if (c) marks[idx] = c.marks.front || "";
+    }
+    return marks;
+  }
+
+  function pickBotFrontMove(marks) {
+    const empty = [];
+    for (let i = 0; i < 9; i++) {
+      if (!marks[i]) empty.push(i);
+    }
+    if (empty.length === 0) return { idx: -1, reason: "full" };
+
+    const findLineTarget = (sym) => {
+      for (const line of WIN_LINES) {
+        const vals = line.map((i) => marks[i]);
+        const symCount = vals.filter((v) => v === sym).length;
+        const emptyPos = line.filter((i) => !marks[i]);
+        if (symCount === 2 && emptyPos.length === 1) return emptyPos[0];
+      }
+      return -1;
+    };
+
+    const winIdx = findLineTarget("O");
+    if (winIdx !== -1 && (state.vsBotDifficulty !== "EASY" || Math.random() < 0.65)) {
+      return { idx: winIdx, reason: "score" };
+    }
+
+    const blockIdx = findLineTarget("X");
+    if (blockIdx !== -1) {
+      const blockChance = state.vsBotDifficulty === "HARD" ? 1.0 : state.vsBotDifficulty === "NORMAL" ? 0.85 : 0.4;
+      if (Math.random() < blockChance) return { idx: blockIdx, reason: "block" };
+    }
+
+    if (state.vsBotDifficulty !== "EASY" && !marks[4]) {
+      return { idx: 4, reason: "center" };
+    }
+
+    if (state.vsBotDifficulty === "HARD") {
+      const corners = [0, 2, 6, 8].filter((i) => !marks[i]);
+      if (corners.length > 0) {
+        return { idx: corners[Math.floor(Math.random() * corners.length)], reason: "corner" };
+      }
+    }
+
+    return { idx: empty[Math.floor(Math.random() * empty.length)], reason: "move" };
+  }
+
+  function scheduleBotTurn() {
+    clearBotTimers();
+    if (!state.inMatch || state.mode !== "vsbot" || state.activePlayer !== "P2" || koOverlay.classList.contains("is-open")) {
+      return;
+    }
+    emitBotEvent("thinking");
+    const delay = state.vsBotDifficulty === "HARD" ? 680 : state.vsBotDifficulty === "NORMAL" ? 900 : 1120;
+
+    botThinkTimeout = setTimeout(() => {
+      if (!state.inMatch || state.mode !== "vsbot" || state.activePlayer !== "P2" || koOverlay.classList.contains("is-open")) {
+        return;
+      }
+      const marks = getFrontMarksArray();
+      const emptyCount = marks.filter((m) => !m).length;
+
+      // If front is full, or occasionally in SHUFFLE phase, spin a layer first!
+      const wantsSpin = emptyCount === 0 || (state.phase === "SHUFFLE" && state.turnsLeft > 4 && state.vsBotDifficulty !== "EASY" && Math.random() < 0.25);
+      if (wantsSpin) {
+        const moves = [["y", -1, 1], ["y", 1, -1], ["x", -1, 1], ["x", 1, -1]];
+        const m = moves[Math.floor(Math.random() * moves.length)];
+        spinLayer(m[0], m[1], m[2]);
+        emitBotEvent("spin");
+        botSpinTimeout = setTimeout(() => {
+          if (!state.inMatch || state.mode !== "vsbot" || state.activePlayer !== "P2") return;
+          const nextMarks = getFrontMarksArray();
+          const pick = pickBotFrontMove(nextMarks);
+          if (pick.idx !== -1) {
+            emitBotEvent(pick.reason);
+            placeMarkOnFront(pick.idx);
+          }
+        }, 420);
+        return;
+      }
+
+      const pick = pickBotFrontMove(marks);
+      if (pick.idx !== -1) {
+        emitBotEvent(pick.reason);
+        placeMarkOnFront(pick.idx);
+      }
+    }, delay);
+  }
+
   function placeMarkOnFront(frontIdx) {
     const col = frontIdx % 3 - 1;
     const row = Math.floor(frontIdx / 3) - 1;
     const target = cubelets.find((c) => c.x === col && c.y === row && c.z === 1);
     if (!target) return;
+    if (state.mode === "vsbot" && target.marks.front) return;
 
     const symbol = state.activePlayer === "P1" ? "X" : "O";
     target.marks.front = symbol;
@@ -287,6 +441,10 @@
     setActivePlayer(state.activePlayer === "P1" ? "P2" : "P1");
     state.timer = 15;
     updateTimerUi(false, true);
+
+    if (state.mode === "vsbot" && state.activePlayer === "P2") {
+      scheduleBotTurn();
+    }
   }
 
   // =========================================================
@@ -389,11 +547,16 @@
   }
 
   function triggerKo() {
+    clearBotTimers();
     sfxKo();
-    koSub.textContent = state.activePlayer === "P1" ? "CSEliot WINS" : "OPPONENT WINS";
+    const p2Label = state.mode === "vsbot" ? "RUBIXO BOT" : "OPPONENT";
+    koSub.textContent = state.activePlayer === "P1" ? "CSEliot WINS" : `${p2Label} WINS`;
     koOverlay.classList.add("is-open");
     koOverlay.setAttribute("aria-hidden", "false");
     setTimerPaused(true);
+    if (state.mode === "vsbot") {
+      emitBotEvent(state.activePlayer === "P1" ? "lose" : "win");
+    }
   }
 
   function dismissKo() {
@@ -402,7 +565,11 @@
   }
 
   function resetMatch() {
+    clearBotTimers();
     dismissKo();
+    customFrontColors = null;
+    customTopColors = null;
+    puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
     state.activePlayer = "P1";
     state.timer = 15;
     setTimerPaused(false);
@@ -437,16 +604,23 @@
     const screen = document.getElementById("stage")?.dataset.screen;
     const isPostGame = screen === "postgame";
     const isPractice = screen === "practice";
-    if (!state.inMatch && !isPostGame && !isPractice) return;
+    const isPuzzles = screen === "puzzles";
+    if (!state.inMatch && !isPostGame && !isPractice && !isPuzzles) return;
     const k = ev.key.toUpperCase();
 
-    if (isPostGame || isPractice) {
-      if (isPostGame && k === "R") { state.rotY -= 18; applyCubeView(); return; }
-      if (isPostGame && k === "F") { state.rotY += 18; applyCubeView(); return; }
+    if (isPostGame || isPractice || isPuzzles) {
+      if ((isPostGame || isPuzzles) && k === "R") { state.rotY -= 18; applyCubeView(); return; }
+      if ((isPostGame || isPuzzles) && k === "F") { state.rotY += 18; applyCubeView(); return; }
       if (k === "O") { spinLayer("y", -1, 1); return; }
       if (k === "P") { spinLayer("y", 1, -1); return; }
       if (k === "K") { spinLayer("x", -1, 1); return; }
       if (k === "L") { spinLayer("x", 1, -1); return; }
+      if (isPuzzles && !ev.repeat && k !== "Q") {
+        const pzMarkIdx = MARK_KEYS.indexOf(k);
+        if (pzMarkIdx !== -1 && typeof puzzleMoveHandler === "function") {
+          puzzleMoveHandler(pzMarkIdx);
+        }
+      }
       return;
     }
 
@@ -468,6 +642,7 @@
 
     const markIdx = MARK_KEYS.indexOf(k);
     if (markIdx !== -1) {
+      if (state.mode === "vsbot" && state.activePlayer === "P2") return;
       pulseKey(k);
       placeMarkOnFront(markIdx);
       return;
@@ -583,19 +758,48 @@
         setActivePlayer(state.activePlayer === "P1" ? "P2" : "P1");
         state.timer = 15;
         updateTimerUi(false, true);
+        if (state.mode === "vsbot" && state.activePlayer === "P2") {
+          scheduleBotTurn();
+        }
       }
     }
   }, 1000);
 
-  // Public bridge for menu.js
+  // Public bridge for menu.js and puzzles.js
   window.RubixoHud = {
     enterMatch() {
+      state.mode = "match";
       state.inMatch = true;
+      puzzleMoveHandler = null;
+      if (p2NameEl) p2NameEl.textContent = "OPPONENT";
+      if (p2RankEl) p2RankEl.textContent = "UNRANKED";
       resetMatch();
     },
+    enterVsBot(difficulty = "NORMAL") {
+      state.mode = "vsbot";
+      state.vsBotDifficulty = difficulty;
+      state.inMatch = true;
+      puzzleMoveHandler = null;
+      if (p2NameEl) p2NameEl.textContent = "RUBIXO BOT";
+      if (p2RankEl) p2RankEl.textContent = `${difficulty} AI`;
+      resetMatch();
+      emitBotEvent("greet");
+    },
+    setBotDifficulty(difficulty) {
+      state.vsBotDifficulty = difficulty;
+      if (state.mode === "vsbot" && p2RankEl) {
+        p2RankEl.textContent = `${difficulty} AI`;
+      }
+    },
+    isVsBotMode() {
+      return state.mode === "vsbot";
+    },
     enterPostGame() {
+      clearBotTimers();
+      state.mode = "postgame";
       state.inMatch = false;
       state.dragging = false;
+      puzzleMoveHandler = null;
       setDrawerOpen(false);
       dismissKo();
       state.rotX = -14;
@@ -603,8 +807,14 @@
       applyCubeView();
     },
     enterPractice() {
+      clearBotTimers();
+      state.mode = "practice";
       state.inMatch = false;
       state.dragging = false;
+      puzzleMoveHandler = null;
+      customFrontColors = null;
+      customTopColors = null;
+      puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
       setDrawerOpen(false);
       dismissKo();
       buildCubeModel();
@@ -612,6 +822,43 @@
       state.rotX = -8;
       state.rotY = 6;
       applyCubeView();
+    },
+    enterPuzzles(puzzleSetup, onMoveCallback) {
+      clearBotTimers();
+      state.mode = "puzzles";
+      state.inMatch = false;
+      state.dragging = false;
+      puzzleMoveHandler = onMoveCallback || null;
+      customFrontColors = puzzleSetup?.frontColors || null;
+      customTopColors = puzzleSetup?.topColors || null;
+      puzzleDecorations = puzzleSetup?.decorations || { wrongIdx: null, winIndices: [], hintIndices: [] };
+      setDrawerOpen(false);
+      dismissKo();
+      buildCubeModel();
+      if (Array.isArray(puzzleSetup?.marks)) {
+        for (let idx = 0; idx < 9; idx++) {
+          const col = idx % 3 - 1;
+          const row = Math.floor(idx / 3) - 1;
+          const target = cubelets.find((c) => c.x === col && c.y === row && c.z === 1);
+          if (target) target.marks.front = puzzleSetup.marks[idx] || "";
+        }
+      }
+      renderCube();
+      state.rotX = -13;
+      state.rotY = 10;
+      applyCubeView();
+    },
+    setPuzzleState(frontMarks, decorations) {
+      puzzleDecorations = decorations || { wrongIdx: null, winIndices: [], hintIndices: [] };
+      if (Array.isArray(frontMarks)) {
+        for (let idx = 0; idx < 9; idx++) {
+          const col = idx % 3 - 1;
+          const row = Math.floor(idx / 3) - 1;
+          const target = cubelets.find((c) => c.x === col && c.y === row && c.z === 1);
+          if (target) target.marks.front = frontMarks[idx] || "";
+        }
+      }
+      renderCube();
     },
     shufflePracticeCube() {
       const moves = [
@@ -628,8 +875,14 @@
       applyCubeView();
     },
     exitToMenu() {
+      clearBotTimers();
+      state.mode = "menu";
       state.inMatch = false;
       state.dragging = false;
+      puzzleMoveHandler = null;
+      customFrontColors = null;
+      customTopColors = null;
+      puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
       setKeyPressed("DRAG", false);
       setDrawerOpen(false);
       dismissKo();
@@ -638,6 +891,17 @@
       state.sfxVolume = Math.max(0, Math.min(1, vol));
       state.sfxEnabled = state.sfxVolume > 0;
       btnSfx.textContent = `SFX: ${state.sfxEnabled ? "ON" : "OFF"}`;
+    },
+    getSfxEnabled() {
+      return state.sfxEnabled && state.sfxVolume > 0;
+    },
+    toggleSfx() {
+      state.sfxEnabled = !state.sfxEnabled;
+      btnSfx.textContent = `SFX: ${state.sfxEnabled ? "ON" : "OFF"}`;
+      window.dispatchEvent(new CustomEvent("rubixo-sfx-sync", {
+        detail: { enabled: state.sfxEnabled, volume: state.sfxVolume },
+      }));
+      return state.sfxEnabled;
     },
     playUiTone: playTone,
   };
