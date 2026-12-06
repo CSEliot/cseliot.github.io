@@ -607,6 +607,37 @@ html, body {
   background: #65a30d;
 }
 
+.sticker.is-pz-locked-face {
+  filter: saturate(0.35) brightness(0.76);
+  cursor: not-allowed;
+}
+
+.sticker.is-pz-locked-face:hover {
+  filter: saturate(0.35) brightness(0.76);
+}
+
+.sticker.is-pz-reply {
+  box-shadow:
+    inset 0 0 0 10cqw rgba(24, 120, 240, 0.25),
+    inset 0 0 0 0.26cqw #38bdf8;
+}
+
+.pz-sticker-id {
+  position: absolute;
+  left: 0.26cqw;
+  top: 0.16cqw;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.72cqw;
+  line-height: 1;
+  color: rgba(11, 12, 16, 0.72);
+  background: rgba(255, 255, 255, 0.65);
+  padding: 0.05cqw 0.22cqw;
+  border-radius: 0.14cqw;
+  pointer-events: none;
+  z-index: 2;
+}
+
 .top-puck {
   width: 64%;
   height: 64%;

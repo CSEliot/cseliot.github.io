@@ -584,31 +584,39 @@
         </div>
       </section>
 
-      <!-- DAILY PUZZLES HUD (Concept v1-a-mascot-teal + Practice-style bottom-left controls) -->
-      <section id="puzzles-screen" class="puzzles-screen" aria-label="Daily Puzzle">
+      <!-- PUZZLES HUD (PUZZLES_V0 difficulty progression + v1-a-mascot-teal + Practice-style bottom-left controls) -->
+      <section id="puzzles-screen" class="puzzles-screen" aria-label="Puzzles">
+        <div id="pz-face-bar" class="pz-face-bar" role="group" aria-label="Cube Faces">
+          <button type="button" class="pz-face-btn" data-face="O" data-color="orange" title="Orange Face (O)">O</button>
+          <button type="button" class="pz-face-btn" data-face="G" data-color="green" title="Green Face (G)">G</button>
+          <button type="button" class="pz-face-btn" data-face="W" data-color="white" title="White Face (W)">W</button>
+          <button type="button" class="pz-face-btn" data-face="B" data-color="blue" title="Blue Face (B)">B</button>
+          <button type="button" class="pz-face-btn" data-face="R" data-color="red" title="Red Face (R)">R</button>
+          <button type="button" class="pz-face-btn" data-face="Y" data-color="yellow" title="Yellow Face (Y)">Y</button>
+        </div>
+
         <div class="pr-controls pz-controls" aria-label="Puzzle Controls">
           <span class="pr-controls-accent" aria-hidden="true"></span>
           <div class="pr-ctrl-rows">
-            <div class="pr-ctrl-row"><span class="pr-key">DRAG</span><span>SPIN A LAYER</span></div>
+            <div class="pr-ctrl-row"><span class="pr-key">DRAG</span><span class="pr-key">R</span><span class="pr-key">F</span><span>ROTATE CUBE</span></div>
             <div class="pr-ctrl-row">
-              <span class="pr-key">O</span><span class="pr-key">P</span><span class="pr-key">K</span><span class="pr-key">L</span><span>SPIN</span>
+              <span class="pr-key">CLICK</span><span class="pr-key">QWE</span><span>MARK</span>
               <button type="button" id="btn-pz-menu" class="pr-key pr-key-btn" title="Return to Practice Menu (Hold Q)">HOLD Q</button><span>MENU</span>
             </div>
             <div class="pr-ctrl-row">
-              <span class="pr-key">CLICK</span><span class="pr-key">QWE</span><span>MARK</span>
               <button type="button" id="btn-pz-retry-key" class="pr-key pr-key-btn" title="Retry Puzzle (T)">T</button><span>RETRY</span>
             </div>
           </div>
         </div>
 
-        <aside class="pz-hud-shell" aria-label="Daily Puzzle Guide">
+        <aside class="pz-hud-shell" aria-label="Puzzle Guide">
           <div class="pz-hud">
             <header class="pz-header">
               <button type="button" id="btn-pz-back" class="pz-icon-btn" title="Back to Practice Menu (Esc)" aria-label="Back to Practice Menu">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
               <img class="pz-header-cube" src="assets/icon-cube.svg" alt="" draggable="false" />
-              <h2 class="pz-title">DAILY PUZZLE</h2>
+              <h2 class="pz-title">PUZZLES</h2>
               <button type="button" id="btn-pz-sound" class="pz-icon-btn pz-sound-btn" title="Toggle SFX" aria-label="Toggle SFX" aria-pressed="true">
                 <svg class="pz-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <svg class="pz-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -616,16 +624,37 @@
               <span class="pz-header-magenta" aria-hidden="true"></span>
             </header>
 
-            <div class="pz-date-row">
-              <button type="button" id="btn-pz-prev-day" class="pz-day-arrow" title="Older puzzle" aria-label="Previous day puzzle">&lsaquo;</button>
-              <div class="pz-date-wrap">
-                <button type="button" id="btn-pz-date" class="pz-date-pill" aria-haspopup="listbox" aria-expanded="false">
-                  <span id="pz-date-label">DEC 5, 2026</span>
+            <div class="pz-diff-tabs" role="tablist" aria-label="Puzzle Difficulty">
+              <button type="button" id="btn-pz-diff-easy" class="pz-diff-tab is-active" role="tab" aria-selected="true" data-diff="easy">
+                <span class="pz-diff-name">EASY</span>
+                <span class="pz-diff-prog" id="pz-prog-easy">0/3</span>
+              </button>
+              <button type="button" id="btn-pz-diff-medium" class="pz-diff-tab is-locked" role="tab" aria-selected="false" data-diff="medium">
+                <span class="pz-diff-name">MEDIUM</span>
+                <span class="pz-diff-prog" id="pz-prog-medium">LOCKED</span>
+              </button>
+              <button type="button" id="btn-pz-diff-hard" class="pz-diff-tab is-locked" role="tab" aria-selected="false" data-diff="hard">
+                <span class="pz-diff-name">HARD</span>
+                <span class="pz-diff-prog" id="pz-prog-hard">LOCKED</span>
+              </button>
+            </div>
+
+            <div class="pz-puzzle-row">
+              <button type="button" id="btn-pz-prev" class="pz-day-arrow" title="Previous puzzle" aria-label="Previous puzzle">&lsaquo;</button>
+              <div class="pz-select-wrap">
+                <button type="button" id="btn-pz-select" class="pz-select-pill" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="pz-select-label">1/3 Finish a diagonal</span>
                   <span class="pz-date-caret" aria-hidden="true">&#9662;</span>
                 </button>
-                <div id="pz-date-dropdown" class="pz-date-dropdown" role="listbox" aria-label="Select puzzle day"></div>
+                <div id="pz-puzzle-dropdown" class="pz-puzzle-dropdown" role="listbox" aria-label="Select puzzle"></div>
               </div>
-              <button type="button" id="btn-pz-next-day" class="pz-day-arrow" title="Newer puzzle" aria-label="Next day puzzle">&rsaquo;</button>
+              <button type="button" id="btn-pz-next" class="pz-day-arrow" title="Next puzzle" aria-label="Next puzzle">&rsaquo;</button>
+            </div>
+
+            <div class="pz-meta-strip">
+              <span id="pz-player-mark" class="pz-mark-pill is-x">PLAY AS X</span>
+              <span id="pz-turns-left" class="pz-meta-chip">TURNS: 1</span>
+              <span id="pz-score" class="pz-meta-chip">X 0 - 0 O</span>
             </div>
 
             <div class="pz-guide-row">
@@ -635,16 +664,16 @@
               <div class="pz-bubble" aria-live="polite">
                 <div class="pz-bubble-head" id="pz-bubble-head">
                   <span class="pz-bubble-icon is-info" id="pz-bubble-icon" aria-hidden="true">X</span>
-                  <span class="pz-bubble-title" id="pz-bubble-title">Find the winning move</span>
+                  <span class="pz-bubble-title" id="pz-bubble-title">Finish a diagonal</span>
                 </div>
-                <p class="pz-bubble-body" id="pz-bubble-body">You play as X. Place one mark to complete a 3-in-a-row line!</p>
+                <p class="pz-bubble-body" id="pz-bubble-body">Find either of two diagonal scoring placements.</p>
               </div>
             </div>
 
             <div id="pz-hearts" class="pz-hearts" role="status" aria-label="Remaining attempts"></div>
 
             <div class="pz-bottom">
-              <div class="pz-solved-stat" id="pz-solved-count">Solved by 12,480</div>
+              <div class="pz-solved-stat" id="pz-progress-stat">Easy Tier: 0 / 3 Completed</div>
               <button type="button" id="btn-pz-retry" class="pz-retry-btn">
                 <span class="pz-retry-glint" aria-hidden="true"></span>
                 <svg class="pz-retry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>

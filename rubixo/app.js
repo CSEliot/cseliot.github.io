@@ -16,6 +16,7 @@
     inMatch: false,
     mode: "menu", // "menu" | "match" | "vsbot" | "practice" | "puzzles" | "postgame"
     vsBotDifficulty: "NORMAL",
+    puzzleActiveFace: "G",
     rotX: -14,
     rotY: 4,
     dragging: false,
@@ -28,9 +29,26 @@
   let botThinkTimeout = null;
   let botSpinTimeout = null;
   let puzzleMoveHandler = null;
-  let puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
-  let customFrontColors = null;
-  let customTopColors = null;
+  let puzzlePlayableFaces = ["O", "G", "W", "B", "R", "Y"];
+  let puzzleDecorations = { wrongId: null, winIds: [], hintIds: [], replyId: null };
+
+  const PUZZLE_FACE_VIEWS = {
+    G: { rotX: -12, rotY: 10 },
+    R: { rotX: -12, rotY: -80 },
+    B: { rotX: -12, rotY: 190 },
+    O: { rotX: -12, rotY: 100 },
+    W: { rotX: -78, rotY: 6 },
+    Y: { rotX: 78, rotY: 6 },
+  };
+
+  const PUZZLE_FACE_NORMALS = {
+    G: [0, 0, 1],
+    R: [1, 0, 0],
+    B: [0, 0, -1],
+    O: [-1, 0, 0],
+    W: [0, -1, 0],
+    Y: [0, 1, 0],
+  };
 
   // =========================================================
   // Elements
@@ -133,9 +151,18 @@
 
   let cubelets = [];
 
+  function getCanonicalStickerInfo(c, side) {
+    if (side === "front" && c.z === 1)  return { face: "G", color: "c-green",  pos: (c.y + 1) * 3 + (c.x + 1) + 1 };
+    if (side === "right" && c.x === 1)  return { face: "R", color: "c-red",    pos: (c.y + 1) * 3 + (1 - c.z) + 1 };
+    if (side === "back" && c.z === -1)  return { face: "B", color: "c-blue",   pos: (c.y + 1) * 3 + (1 - c.x) + 1 };
+    if (side === "left" && c.x === -1)  return { face: "O", color: "c-orange", pos: (c.y + 1) * 3 + (c.z + 1) + 1 };
+    if (side === "top" && c.y === -1)   return { face: "W", color: "c-white",  pos: (c.z + 1) * 3 + (c.x + 1) + 1 };
+    if (side === "bottom" && c.y === 1) return { face: "Y", color: "c-yellow", pos: (1 - c.z) * 3 + (c.x + 1) + 1 };
+    return null;
+  }
+
   function buildCubeModel() {
-    const frontPalette = customFrontColors || FRONT_INITIAL;
-    const topPalette = customTopColors || TOP_INITIAL;
+    const isPuzzles = state.mode === "puzzles";
     cubelets = [];
     for (let y = -1; y <= 1; y++) {
       for (let x = -1; x <= 1; x++) {
@@ -145,19 +172,33 @@
           cubelets.push({
             x, y, z,
             faces: {
-              front:  z === 1  ? frontPalette[frontIdx] : "c-inner",
-              back:   z === -1 ? "c-orange" : "c-inner",
-              top:    y === -1 ? topPalette[topIdx] : "c-inner",
-              bottom: y === 1  ? "c-white" : "c-inner",
-              left:   x === -1 ? "c-blue" : "c-inner",
-              right:  x === 1  ? "c-red" : "c-inner",
+              front:  z === 1  ? (isPuzzles ? "c-green"  : FRONT_INITIAL[frontIdx]) : "c-inner",
+              back:   z === -1 ? (isPuzzles ? "c-blue"   : "c-orange") : "c-inner",
+              top:    y === -1 ? (isPuzzles ? "c-white"  : TOP_INITIAL[topIdx]) : "c-inner",
+              bottom: y === 1  ? (isPuzzles ? "c-yellow" : "c-white") : "c-inner",
+              left:   x === -1 ? (isPuzzles ? "c-orange" : "c-blue") : "c-inner",
+              right:  x === 1  ? (isPuzzles ? "c-red"    : "c-red") : "c-inner",
             },
             marks: { front: "", back: "", top: "", bottom: "", left: "", right: "" },
-            hasTopPuck: y === -1 && x === 0 && z === 1 && state.mode !== "puzzles",
+            hasTopPuck: y === -1 && x === 0 && z === 1 && !isPuzzles,
           });
         }
       }
     }
+  }
+
+  function applyMarkersToCube(markersMap) {
+    const map = markersMap || {};
+    cubelets.forEach((c) => {
+      for (const side of ["front", "back", "left", "right", "top", "bottom"]) {
+        const info = getCanonicalStickerInfo(c, side);
+        if (info) {
+          c.marks[side] = map[`${info.face}${info.pos}`] || "";
+        } else {
+          c.marks[side] = "";
+        }
+      }
+    });
   }
 
   function renderCube() {
@@ -187,38 +228,55 @@
         const sticker = document.createElement("div");
         sticker.className = `sticker ${c.faces[side]}`;
 
-        if (side === "front" && c.z === 1) {
-          const idx = (c.y + 1) * 3 + (c.x + 1);
-          sticker.dataset.frontIndex = String(idx);
-          sticker.title = state.mode === "puzzles"
-            ? `Try ${MARK_KEYS[idx]}`
-            : `Place mark (${MARK_KEYS[idx]})`;
+        if (state.mode === "puzzles") {
+          const info = getCanonicalStickerInfo(c, side);
+          if (info) {
+            const stickerId = `${info.face}${info.pos}`;
+            sticker.dataset.stickerId = stickerId;
+            sticker.dataset.face = info.face;
+            sticker.title = puzzlePlayableFaces.includes(info.face)
+              ? stickerId
+              : `${stickerId} (locked face)`;
 
-          if (state.mode === "puzzles") {
-            if (puzzleDecorations.wrongIdx === idx) {
+            const idTag = document.createElement("span");
+            idTag.className = "pz-sticker-id";
+            idTag.textContent = stickerId;
+            sticker.appendChild(idTag);
+
+            if (!puzzlePlayableFaces.includes(info.face)) {
+              sticker.classList.add("is-pz-locked-face");
+            }
+            if (puzzleDecorations.wrongId === stickerId) {
               sticker.classList.add("is-pz-wrong");
               const badge = document.createElement("span");
               badge.className = "pz-tile-badge is-wrong";
               badge.innerHTML = "&#10005;";
               sticker.appendChild(badge);
-            } else if (puzzleDecorations.winIndices.includes(idx)) {
+            } else if (puzzleDecorations.winIds?.includes(stickerId)) {
               sticker.classList.add("is-pz-win");
               const badge = document.createElement("span");
               badge.className = "pz-tile-badge is-win";
               badge.innerHTML = "&#10003;";
               sticker.appendChild(badge);
-            } else if (puzzleDecorations.hintIndices.includes(idx)) {
+            } else if (puzzleDecorations.replyId === stickerId) {
+              sticker.classList.add("is-pz-reply");
+            } else if (puzzleDecorations.hintIds?.includes(stickerId)) {
               sticker.classList.add("is-pz-hint");
             }
-          }
 
+            sticker.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              if (state.dragDelta >= 6) return;
+              if (typeof puzzleMoveHandler === "function") puzzleMoveHandler(stickerId);
+            });
+          }
+        } else if (side === "front" && c.z === 1) {
+          const idx = (c.y + 1) * 3 + (c.x + 1);
+          sticker.dataset.frontIndex = String(idx);
+          sticker.title = `Place mark (${MARK_KEYS[idx]})`;
           sticker.addEventListener("click", (ev) => {
             ev.stopPropagation();
             if (state.dragDelta >= 6) return;
-            if (state.mode === "puzzles") {
-              if (typeof puzzleMoveHandler === "function") puzzleMoveHandler(idx);
-              return;
-            }
             if (state.inMatch && (state.mode !== "vsbot" || state.activePlayer === "P1")) {
               placeMarkOnFront(idx);
             }
@@ -245,6 +303,27 @@
     });
 
     applyCubeView();
+  }
+
+  function detectNearestPuzzleFace() {
+    const rx = (state.rotX * Math.PI) / 180;
+    const ry = (state.rotY * Math.PI) / 180;
+    const cosX = Math.cos(rx), sinX = Math.sin(rx);
+    const cosY = Math.cos(ry), sinY = Math.sin(ry);
+    let bestFace = state.puzzleActiveFace || "G";
+    let bestZ = -Infinity;
+    for (const [face, [nx, ny, nz]] of Object.entries(PUZZLE_FACE_NORMALS)) {
+      const z1 = -nx * sinY + nz * cosY;
+      const z2 = ny * sinX + z1 * cosX;
+      if (z2 > bestZ) {
+        bestZ = z2;
+        bestFace = face;
+      }
+    }
+    if (bestFace !== state.puzzleActiveFace) {
+      state.puzzleActiveFace = bestFace;
+      window.dispatchEvent(new CustomEvent("rubixo-puzzle-face", { detail: { face: bestFace } }));
+    }
   }
 
   function applyCubeView() {
@@ -567,9 +646,7 @@
   function resetMatch() {
     clearBotTimers();
     dismissKo();
-    customFrontColors = null;
-    customTopColors = null;
-    puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
+    puzzleDecorations = { wrongId: null, winIds: [], hintIds: [], replyId: null };
     state.activePlayer = "P1";
     state.timer = 15;
     setTimerPaused(false);
@@ -608,19 +685,36 @@
     if (!state.inMatch && !isPostGame && !isPractice && !isPuzzles) return;
     const k = ev.key.toUpperCase();
 
-    if (isPostGame || isPractice || isPuzzles) {
-      if ((isPostGame || isPuzzles) && k === "R") { state.rotY -= 18; applyCubeView(); return; }
-      if ((isPostGame || isPuzzles) && k === "F") { state.rotY += 18; applyCubeView(); return; }
+    if (isPuzzles) {
+      const sign = ev.shiftKey ? -1 : 1;
+      if (k === "R") {
+        state.rotX = Math.max(-92, Math.min(92, state.rotX - 30 * sign));
+        applyCubeView();
+        detectNearestPuzzleFace();
+        return;
+      }
+      if (k === "F") {
+        state.rotY += 30 * sign;
+        applyCubeView();
+        detectNearestPuzzleFace();
+        return;
+      }
+      if (!ev.repeat && k !== "Q") {
+        const pzMarkIdx = MARK_KEYS.indexOf(k);
+        if (pzMarkIdx !== -1 && typeof puzzleMoveHandler === "function") {
+          puzzleMoveHandler(`${state.puzzleActiveFace}${pzMarkIdx + 1}`);
+        }
+      }
+      return;
+    }
+
+    if (isPostGame || isPractice) {
+      if (isPostGame && k === "R") { state.rotY -= 18; applyCubeView(); return; }
+      if (isPostGame && k === "F") { state.rotY += 18; applyCubeView(); return; }
       if (k === "O") { spinLayer("y", -1, 1); return; }
       if (k === "P") { spinLayer("y", 1, -1); return; }
       if (k === "K") { spinLayer("x", -1, 1); return; }
       if (k === "L") { spinLayer("x", 1, -1); return; }
-      if (isPuzzles && !ev.repeat && k !== "Q") {
-        const pzMarkIdx = MARK_KEYS.indexOf(k);
-        if (pzMarkIdx !== -1 && typeof puzzleMoveHandler === "function") {
-          puzzleMoveHandler(pzMarkIdx);
-        }
-      }
       return;
     }
 
@@ -670,15 +764,26 @@
     state.lastMouseY = ev.clientY;
     state.dragDelta += Math.hypot(dx, dy);
 
-    state.rotY = Math.max(-45, Math.min(45, state.rotY + dx * 0.45));
-    state.rotX = Math.max(-45, Math.min(25, state.rotX - dy * 0.45));
-    applyCubeView();
+    if (state.mode === "puzzles") {
+      state.rotY = state.rotY + dx * 0.52;
+      state.rotX = Math.max(-92, Math.min(92, state.rotX - dy * 0.52));
+      applyCubeView();
+      detectNearestPuzzleFace();
+    } else {
+      state.rotY = Math.max(-45, Math.min(45, state.rotY + dx * 0.45));
+      state.rotX = Math.max(-45, Math.min(25, state.rotX - dy * 0.45));
+      applyCubeView();
+    }
   });
 
   window.addEventListener("pointerup", () => {
     if (!state.dragging) return;
     state.dragging = false;
     setKeyPressed("DRAG", false);
+    if (state.mode === "puzzles") {
+      detectNearestPuzzleFace();
+      return;
+    }
     if (state.dragDelta > 45) {
       spinLayer("y", -1, state.rotY >= 4 ? 1 : -1);
       state.rotX = -14;
@@ -812,9 +917,7 @@
       state.inMatch = false;
       state.dragging = false;
       puzzleMoveHandler = null;
-      customFrontColors = null;
-      customTopColors = null;
-      puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
+      puzzleDecorations = { wrongId: null, winIds: [], hintIds: [], replyId: null };
       setDrawerOpen(false);
       dismissKo();
       buildCubeModel();
@@ -829,36 +932,33 @@
       state.inMatch = false;
       state.dragging = false;
       puzzleMoveHandler = onMoveCallback || null;
-      customFrontColors = puzzleSetup?.frontColors || null;
-      customTopColors = puzzleSetup?.topColors || null;
-      puzzleDecorations = puzzleSetup?.decorations || { wrongIdx: null, winIndices: [], hintIndices: [] };
+      puzzlePlayableFaces = Array.isArray(puzzleSetup?.playableFaces)
+        ? puzzleSetup.playableFaces
+        : ["O", "G", "W", "B", "R", "Y"];
+      puzzleDecorations = puzzleSetup?.decorations || { wrongId: null, winIds: [], hintIds: [], replyId: null };
       setDrawerOpen(false);
       dismissKo();
       buildCubeModel();
-      if (Array.isArray(puzzleSetup?.marks)) {
-        for (let idx = 0; idx < 9; idx++) {
-          const col = idx % 3 - 1;
-          const row = Math.floor(idx / 3) - 1;
-          const target = cubelets.find((c) => c.x === col && c.y === row && c.z === 1);
-          if (target) target.marks.front = puzzleSetup.marks[idx] || "";
-        }
-      }
+      applyMarkersToCube(puzzleSetup?.markers);
       renderCube();
-      state.rotX = -13;
-      state.rotY = 10;
-      applyCubeView();
+      const targetFace = puzzleSetup?.activeFace || puzzlePlayableFaces[0] || "G";
+      this.focusPuzzleFace(targetFace);
     },
-    setPuzzleState(frontMarks, decorations) {
-      puzzleDecorations = decorations || { wrongIdx: null, winIndices: [], hintIndices: [] };
-      if (Array.isArray(frontMarks)) {
-        for (let idx = 0; idx < 9; idx++) {
-          const col = idx % 3 - 1;
-          const row = Math.floor(idx / 3) - 1;
-          const target = cubelets.find((c) => c.x === col && c.y === row && c.z === 1);
-          if (target) target.marks.front = frontMarks[idx] || "";
-        }
-      }
+    setPuzzleState(markersMap, decorations) {
+      puzzleDecorations = decorations || { wrongId: null, winIds: [], hintIds: [], replyId: null };
+      applyMarkersToCube(markersMap);
       renderCube();
+    },
+    focusPuzzleFace(faceLetter) {
+      const view = PUZZLE_FACE_VIEWS[faceLetter] || PUZZLE_FACE_VIEWS.G;
+      state.puzzleActiveFace = faceLetter;
+      state.rotX = view.rotX;
+      state.rotY = view.rotY;
+      applyCubeView();
+      window.dispatchEvent(new CustomEvent("rubixo-puzzle-face", { detail: { face: faceLetter } }));
+    },
+    getPuzzleActiveFace() {
+      return state.puzzleActiveFace || "G";
     },
     shufflePracticeCube() {
       const moves = [
@@ -880,9 +980,7 @@
       state.inMatch = false;
       state.dragging = false;
       puzzleMoveHandler = null;
-      customFrontColors = null;
-      customTopColors = null;
-      puzzleDecorations = { wrongIdx: null, winIndices: [], hintIndices: [] };
+      puzzleDecorations = { wrongId: null, winIds: [], hintIds: [], replyId: null };
       setKeyPressed("DRAG", false);
       setDrawerOpen(false);
       dismissKo();
